@@ -17,18 +17,18 @@
     </div>
 
     {{-- Kartu per saluran --}}
-    <div class="no-print grid grid-cols-2 sm:grid-cols-4 gap-4">
+    <div class="no-print grid grid-cols-2 lg:grid-cols-4 gap-3">
         @foreach ($semua as $r)
             <button type="button" @click="{{ \App\Support\RekapUi::detail($r->nama, 'media', $r->kode, $tahun, $bulan, $tanggal, $unitId) }}"
-                    class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 text-left hover:border-navy hover:shadow-md transition-all group">
-                <div class="w-9 h-9 rounded-xl flex items-center justify-center mb-3" style="background-color: {{ $r->warna }}20; color: {{ $r->warna }};">
+                    class="bg-white rounded-xl border border-slate-100 shadow-sm px-4 py-3 text-left hover:border-navy hover:shadow-md transition-all group flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style="background-color: {{ $r->warna }}20; color: {{ $r->warna }};">
                     <span class="material-icons-outlined" style="font-size: 20px;">{{ $r->ikon }}</span>
                 </div>
-                <div class="text-3xl font-extrabold text-navy">{{ $r->total }}</div>
-                <div class="text-xs text-slate-500 mt-0.5">{{ $r->nama }}</div>
-                <div class="text-[12px] mt-1 opacity-0 group-hover:opacity-100 transition flex items-center gap-0.5" style="color: {{ $r->warna }};">
-                    <span class="material-icons-outlined" style="font-size: 13px;">open_in_new</span>Lihat detail
+                <div class="min-w-0 flex-1">
+                    <div class="text-2xl font-extrabold text-navy leading-none tabular-nums">{{ $r->total }}</div>
+                    <div class="text-xs text-slate-500 mt-1 truncate" title="{{ $r->nama }}">{{ $r->nama }}</div>
                 </div>
+                <span class="material-icons-outlined shrink-0 opacity-0 group-hover:opacity-100 transition" style="font-size: 16px; color: {{ $r->warna }};" title="Lihat detail">open_in_new</span>
             </button>
         @endforeach
     </div>

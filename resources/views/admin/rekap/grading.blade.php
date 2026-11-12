@@ -21,17 +21,110 @@
     </x-admin.judul>
     </div>
 
-    <div class="no-print grid grid-cols-4 gap-4">
+    <div class="no-print grid grid-cols-2 lg:grid-cols-4 gap-3">
         @foreach ($kartu as $k)
-            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-                <div class="w-9 h-9 rounded-xl flex items-center justify-center mb-3 {{ $k['cls'] }}">
+            <div class="bg-white rounded-xl border border-slate-100 shadow-sm px-4 py-3 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 {{ $k['cls'] }}">
                     <span class="w-3.5 h-3.5 rounded-full {{ $k['titik'] }}"></span>
                 </div>
-                <div class="text-3xl font-extrabold text-navy">{{ $k['nilai'] }}</div>
-                <div class="text-xs text-slate-500 mt-0.5">{{ $k['label'] }}{{ $k['sub'] ? ' · ' . $k['sub'] : '' }}</div>
+                <div class="min-w-0">
+                    <div class="text-2xl font-extrabold text-navy leading-none tabular-nums">{{ $k['nilai'] }}</div>
+                    <div class="text-xs text-slate-500 mt-1 truncate">{{ $k['label'] }}{{ $k['sub'] ? ' · ' . $k['sub'] : '' }}</div>
+                </div>
             </div>
         @endforeach
     </div>
+
+    @if ($baris->isNotEmpty())
+        @php
+            $jmlUnit = $baris->count();
+            $maks    = max(1, (int) $baris->max('total'));
+            $langkah = $maks <= 5 ? 1 : (int) ceil($maks / 5);
+            $puncak  = (int) (ceil(($maks + max(1, $maks * 0.1)) / $langkah) * $langkah); // sisakan ruang di atas batang tertinggi
+            $skala   = range(0, $puncak, $langkah);
+            $tampak     = 340; // tinggi jendela grafik (px). Bila isi grafik lebih tinggi, muncul bilah geser tegak di sisi kiri
+            $pxPerAduan = 18;  // tinggi 1 aduan pada sumbu (px); perbesar bila ingin batang lebih tinggi
+            $tinggi     = max(240, $puncak * $pxPerAduan); // tinggi area batang (px)
+            $lebarMin   = max(320, $jmlUnit * 72 + 40);
+            // Urutan tumpukan dari atas ke bawah: yang paling mendesak di atas.
+            $segmen  = [['merah', '#ef4444', 'Merah'], ['kuning', '#fbbf24', 'Kuning'], ['hijau', '#10b981', 'Hijau'], ['kosong', '#94a3b8', 'Belum digrading']];
+        @endphp
+        <div class="no-print grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+                <div class="text-sm font-bold text-navy mb-4">Komposisi Grading</div>
+                <x-admin.grafik-grading :merah="$jumlah['merah']" :kuning="$jumlah['kuning']" :hijau="$jumlah['hijau']" :kosong="$jumlah['kosong']" />
+            </div>
+
+            <div class="lg:col-span-2 min-w-0 bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+                <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-5">
+                    <div class="text-sm font-bold text-navy">Grading per Unit</div>
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
+                        @foreach ($segmen as [$kunci, $warna, $nama])
+                            @if ($kunci !== 'kosong' || $jumlah['kosong'] > 0)
+                                <span class="flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-sm" style="background-color: {{ $warna }};"></span>{{ $nama }}
+                                </span>
+                            @endif
+                        @endforeach
+                    </div>
+                </div>
+
+                {{-- Satu batang = satu unit. Tinggi batang = jumlah aduan, warna tumpukan = grading. --}}
+                {{-- Jendela grafik bisa digeser: bilah tegak di sisi kiri (melihat batang yang tinggi) dan bilah datar di bawah. --}}
+                <div x-data x-init="$nextTick(() => { const g = $refs.grafik; g.scrollLeft = -g.scrollWidth; g.scrollTop = g.scrollHeight; })">
+                    <div x-ref="grafik" class="overflow-auto" style="direction: rtl; height: {{ $tampak }}px;">
+                    <div class="flex pt-6" style="direction: ltr; min-width: {{ $lebarMin }}px;">
+
+                        {{-- Sumbu jumlah aduan --}}
+                        <div class="relative w-9 shrink-0" style="height: {{ $tinggi }}px;">
+                            @foreach ($skala as $n)
+                                <span class="absolute right-2 text-xs tabular-nums text-slate-500 -translate-y-1/2"
+                                      style="bottom: {{ round($n / $puncak * 100, 2) }}%;">{{ $n }}</span>
+                            @endforeach
+                        </div>
+
+                        <div class="flex-1 min-w-0">
+                            <div class="relative border-b border-slate-300" style="height: {{ $tinggi }}px;">
+                                @foreach ($skala as $n)
+                                    @if ($n > 0)
+                                        <div class="absolute inset-x-0 border-t border-dashed border-slate-200"
+                                             style="bottom: {{ round($n / $puncak * 100, 2) }}%;"></div>
+                                    @endif
+                                @endforeach
+
+                                <div class="absolute inset-0 grid" style="grid-template-columns: repeat({{ $jmlUnit }}, minmax(0, 1fr));">
+                                    @foreach ($baris as $u)
+                                        @php $pct = round($u->total / $puncak * 100, 2); @endphp
+                                        <div class="relative"
+                                             title="{{ $u->nama }}: Merah {{ $u->merah }}, Kuning {{ $u->kuning }}, Hijau {{ $u->hijau }}{{ $u->kosong ? ', Belum digrading ' . $u->kosong : '' }}">
+                                            <div class="absolute inset-x-0 text-center text-xs font-bold tabular-nums text-navy"
+                                                 style="bottom: calc({{ $pct }}% + 4px);">{{ $u->total }}</div>
+                                            <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-9 flex flex-col rounded-t-md overflow-hidden"
+                                                 style="height: {{ $pct }}%;">
+                                                @foreach ($segmen as [$kunci, $warna, $nama])
+                                                    @if ($u->$kunci > 0)
+                                                        <div class="basis-0" style="flex-grow: {{ $u->$kunci }}; background-color: {{ $warna }};"></div>
+                                                    @endif
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+
+                            {{-- Nama unit di bawah tiap batang --}}
+                            <div class="grid pt-2 sticky bottom-0 z-20 bg-white" style="grid-template-columns: repeat({{ $jmlUnit }}, minmax(0, 1fr));">
+                                @foreach ($baris as $u)
+                                    <div class="px-1 text-center text-xs leading-tight text-slate-600 line-clamp-2 break-words" title="{{ $u->nama }}">{{ $u->nama }}</div>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
 
     <x-admin.kop-cetak judul="Rekap Grading Unit" :tahun="$tahun" :bulan="$bulan" :tanggal="$tanggal" :unitId="$unitId" :daftarUnit="$daftarUnit" />
     <div class="print-title no-print text-base font-bold text-navy">Rekap Grading Unit — Tahun {{ $tahun }}</div>

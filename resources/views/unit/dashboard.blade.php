@@ -30,35 +30,44 @@
     </div>
 
     {{-- Kartu ringkasan --}}
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         @foreach ($kartu as $k)
             <x-admin.stat-card :ikon="$k['ikon']" :warna="$k['warna']" :nilai="$k['nilai']" :label="$k['label']" />
         @endforeach
     </div>
 
-    {{-- Penilaian pelayanan dari pelapor --}}
-    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-        <div class="text-sm font-bold text-navy mb-4">Penilaian Pelayanan Unit Ini</div>
-        <div class="grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-6 items-center">
-            <div>
-                <div class="flex items-end gap-2">
-                    <div class="text-4xl font-extrabold text-navy tabular-nums">{{ $rataRating === null ? '—' : number_format($rataRating, 1, ',', '') }}</div>
-                    <div class="text-sm text-slate-400 mb-1">/ 5</div>
-                </div>
-                <div class="mt-1.5"><x-admin.bintang :nilai="$rataRating ?? 0" ukuran="w-5 h-5" /></div>
-                <div class="text-xs text-slate-400 mt-1.5">{{ $jumlahRating }} ulasan dari pelapor</div>
-            </div>
-            <div class="space-y-1.5">
-                @php $warnaBar = [5 => 'bg-emerald-500', 4 => 'bg-lime-500', 3 => 'bg-amber-400', 2 => 'bg-orange-500', 1 => 'bg-red-500']; @endphp
-                @foreach ($sebaranRating as $s)
-                    <div class="flex items-center gap-3 text-xs">
-                        <div class="w-28 shrink-0 text-slate-500"><span class="font-bold text-navy">{{ $s->nilai }}</span> · {{ $s->label }}</div>
-                        <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
-                            <div class="h-full rounded-full {{ $warnaBar[$s->nilai] }}" @style(['width: ' . $s->pct . '%'])></div>
-                        </div>
-                        <div class="w-8 text-right tabular-nums text-slate-600 font-semibold">{{ $s->jumlah }}</div>
+    {{-- Grading dan penilaian pelayanan berdampingan (menumpuk di layar sempit) --}}
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        {{-- Grading tiket unit --}}
+        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+            <div class="text-sm font-bold text-navy mb-4">Grading Tiket Unit Ini</div>
+            <x-admin.grafik-grading mendatar :merah="$grading['merah']" :kuning="$grading['kuning']" :hijau="$grading['hijau']" :kosong="$grading['kosong']" />
+        </div>
+
+        {{-- Penilaian pelayanan dari pelapor --}}
+        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+            <div class="text-sm font-bold text-navy mb-4">Penilaian Pelayanan Unit Ini</div>
+            <div class="grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-6 items-center">
+                <div>
+                    <div class="flex items-end gap-2">
+                        <div class="text-4xl font-extrabold text-navy tabular-nums">{{ $rataRating === null ? '—' : number_format($rataRating, 1, ',', '') }}</div>
+                        <div class="text-sm text-slate-400 mb-1">/ 5</div>
                     </div>
-                @endforeach
+                    <div class="mt-1.5"><x-admin.bintang :nilai="$rataRating ?? 0" ukuran="w-5 h-5" /></div>
+                    <div class="text-xs text-slate-400 mt-1.5">{{ $jumlahRating }} ulasan dari pelapor</div>
+                </div>
+                <div class="space-y-1.5">
+                    @php $warnaBar = [5 => 'bg-emerald-500', 4 => 'bg-lime-500', 3 => 'bg-amber-400', 2 => 'bg-orange-500', 1 => 'bg-red-500']; @endphp
+                    @foreach ($sebaranRating as $s)
+                        <div class="flex items-center gap-3 text-xs">
+                            <div class="w-28 shrink-0 text-slate-500"><span class="font-bold text-navy">{{ $s->nilai }}</span> · {{ $s->label }}</div>
+                            <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full rounded-full {{ $warnaBar[$s->nilai] }}" @style(['width: ' . $s->pct . '%'])></div>
+                            </div>
+                            <div class="w-8 text-right tabular-nums text-slate-600 font-semibold">{{ $s->jumlah }}</div>
+                        </div>
+                    @endforeach
+                </div>
             </div>
         </div>
     </div>

@@ -9,14 +9,21 @@
         <x-admin.tombol-ekspor />
     </x-admin.judul>
 
-    {{-- Filter tanggal / bulan / tahun (berdasarkan Tanggal Selesai) --}}
+    {{-- Filter (sama seperti halaman Tiket Unit Saya). Tanggal / bulan / tahun berdasarkan Tanggal Selesai. --}}
     <form method="GET" action="{{ route('unit.history') }}"
-          class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 flex flex-wrap items-center gap-3">
-        <span class="text-xs font-semibold text-slate-400">Tanggal selesai</span>
+          class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 flex flex-wrap gap-3">
+        <div class="flex items-center gap-2 flex-1 min-w-40">
+            <span class="material-icons-outlined text-slate-400" style="font-size: 20px;">search</span>
+            <input type="text" name="q" value="{{ $q }}" placeholder="Cari no. tiket atau judul..."
+                   class="flex-1 text-sm focus:outline-none text-slate-700 placeholder:text-slate-400">
+        </div>
+
         <x-admin.filter-tanggal :tanggal="$f['tanggal']" :bulan="$f['bulan']" :tahun="$f['tahun']" :daftar-tahun="$daftarTahun" />
 
-        @if (\App\Support\PeriodeFilter::aktif($f))
-            <a href="{{ route('unit.history') }}" class="text-sm text-slate-500 hover:text-slate-700 flex items-center gap-1">
+        <button type="submit" class="grad-btn text-white text-sm font-semibold rounded-xl px-4 py-2 transition">Cari</button>
+
+        @if ($q !== '' || \App\Support\PeriodeFilter::aktif($f))
+            <a href="{{ route('unit.history') }}" class="text-sm text-slate-500 hover:text-slate-700 flex items-center gap-1 self-center">
                 <span class="material-icons-outlined" style="font-size: 18px;">close</span> Reset
             </a>
         @endif
@@ -55,7 +62,7 @@
                         <tr>
                             <td colspan="5" class="py-10 text-center text-slate-400 text-sm">
                                 <span class="material-icons-outlined block mb-2 text-slate-200" style="font-size: 38px;">history</span>
-                                {{ \App\Support\PeriodeFilter::aktif($f) ? 'Tidak ada tiket selesai pada periode ini.' : 'Belum ada tiket yang diselesaikan.' }}
+                                {{ $q !== '' || \App\Support\PeriodeFilter::aktif($f) ? 'Tidak ada tiket selesai yang cocok dengan pencarian atau periode ini.' : 'Belum ada tiket yang diselesaikan.' }}
                             </td>
                         </tr>
                     @endforelse

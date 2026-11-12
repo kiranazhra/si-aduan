@@ -17,28 +17,37 @@
     </div>
 
     {{-- Ringkasan --}}
-    <div class="no-print grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-            <div class="text-xs text-slate-500 mb-1">Rata-rata Rating</div>
-            <div class="flex items-end gap-2">
-                <div class="text-4xl font-extrabold text-navy tabular-nums">{{ $rata === null ? '—' : number_format($rata, 1, ',', '') }}</div>
-                <div class="text-sm text-slate-400 mb-1">/ 5</div>
+    <div class="no-print grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="bg-white rounded-xl border border-slate-100 shadow-sm px-4 py-3 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 bg-amber-50 text-amber-500">
+                <span class="material-icons-outlined" style="font-size: 20px;">star</span>
             </div>
-            <div class="mt-2"><x-admin.bintang :nilai="$rata ?? 0" ukuran="w-5 h-5" /></div>
+            <div class="min-w-0">
+                <div class="flex items-end gap-1.5">
+                    <div class="text-2xl font-extrabold text-navy leading-none tabular-nums">{{ $rata === null ? '—' : number_format($rata, 1, ',', '') }}</div>
+                    <div class="text-xs text-slate-400">/ 5</div>
+                </div>
+                <div class="text-xs text-slate-500 mt-1">Rata-rata Rating</div>
+            </div>
+            <div class="ml-auto shrink-0 hidden lg:block"><x-admin.bintang :nilai="$rata ?? 0" ukuran="w-4 h-4" /></div>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-            <div class="w-9 h-9 rounded-xl flex items-center justify-center mb-3 bg-blue-50 text-blue-600">
+        <div class="bg-white rounded-xl border border-slate-100 shadow-sm px-4 py-3 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 bg-blue-50 text-blue-600">
                 <span class="material-icons-outlined" style="font-size: 20px;">rate_review</span>
             </div>
-            <div class="text-3xl font-extrabold text-navy">{{ $totalUlasan }}</div>
-            <div class="text-xs text-slate-500 mt-0.5">Total Ulasan <span class="text-slate-400">(dari {{ $totalAduan }} aduan)</span></div>
+            <div class="min-w-0">
+                <div class="text-2xl font-extrabold text-navy leading-none tabular-nums">{{ $totalUlasan }}</div>
+                <div class="text-xs text-slate-500 mt-1 truncate" title="Total Ulasan (dari {{ $totalAduan }} aduan)">Total Ulasan <span class="text-slate-400">(dari {{ $totalAduan }} aduan)</span></div>
+            </div>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-            <div class="w-9 h-9 rounded-xl flex items-center justify-center mb-3 bg-emerald-50 text-emerald-600">
+        <div class="bg-white rounded-xl border border-slate-100 shadow-sm px-4 py-3 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 bg-emerald-50 text-emerald-600">
                 <span class="material-icons-outlined" style="font-size: 20px;">thumb_up</span>
             </div>
-            <div class="text-3xl font-extrabold text-navy">{{ $persenPuas }}%</div>
-            <div class="text-xs text-slate-500 mt-0.5">Puas &amp; Sangat Puas</div>
+            <div class="min-w-0">
+                <div class="text-2xl font-extrabold text-navy leading-none tabular-nums">{{ $persenPuas }}%</div>
+                <div class="text-xs text-slate-500 mt-1 truncate">Puas &amp; Sangat Puas</div>
+            </div>
         </div>
     </div>
 

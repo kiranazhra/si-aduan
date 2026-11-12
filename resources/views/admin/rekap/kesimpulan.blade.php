@@ -22,17 +22,18 @@
     </div>
 
     {{-- KPI --}}
-    <div class="no-print grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="no-print grid grid-cols-2 lg:grid-cols-4 gap-3">
         @foreach ($kartu as $k)
             <button type="button" @click="{{ \App\Support\RekapUi::detail($k['label'], $k['by'], $k['v'], $tahun, $bulan, $tanggal, $unitId) }}"
-                    class="relative bg-white rounded-2xl border border-slate-100 shadow-sm p-5 text-left hover:border-navy hover:shadow-md transition-all group">
-                <div class="w-9 h-9 rounded-xl flex items-center justify-center mb-3 {{ $k['warna'] }}">
+                    class="bg-white rounded-xl border border-slate-100 shadow-sm px-4 py-3 text-left hover:border-navy hover:shadow-md transition-all group flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 {{ $k['warna'] }}">
                     <span class="material-icons-outlined" style="font-size: 20px;">{{ $k['ikon'] }}</span>
                 </div>
-                <span class="material-icons-outlined absolute top-4 right-4 text-slate-300 group-hover:text-emerald-500 transition" style="font-size: 18px;">open_in_new</span>
-                <div class="text-3xl font-extrabold text-navy">{{ $k['nilai'] }}</div>
-                <div class="text-xs text-slate-500 mt-0.5">{{ $k['label'] }}</div>
-                <div class="text-xs text-slate-400">tahun {{ $tahun }}</div>
+                <div class="min-w-0 flex-1">
+                    <div class="text-2xl font-extrabold text-navy leading-none tabular-nums">{{ $k['nilai'] }}</div>
+                    <div class="text-xs text-slate-500 mt-1 truncate" title="{{ $k['label'] }} · tahun {{ $tahun }}">{{ $k['label'] }} <span class="text-slate-400">· {{ $tahun }}</span></div>
+                </div>
+                <span class="material-icons-outlined text-slate-300 group-hover:text-emerald-500 transition shrink-0" style="font-size: 16px;">open_in_new</span>
             </button>
         @endforeach
     </div>

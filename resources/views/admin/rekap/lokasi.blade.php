@@ -22,7 +22,7 @@
     </x-admin.judul>
     </div>
 
-    <div class="no-print grid grid-cols-2 sm:grid-cols-4 gap-4">
+    <div class="no-print grid grid-cols-2 lg:grid-cols-4 gap-3">
         @foreach ($kartu as $k)
             <x-admin.stat-card :ikon="$k['ikon']" :warna="$k['warna']" :nilai="$k['nilai']" :label="$k['label']" />
         @endforeach

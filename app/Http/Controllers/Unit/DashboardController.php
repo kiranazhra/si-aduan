@@ -45,9 +45,12 @@ class DashboardController extends Controller
             'pct'    => $jumlahRating ? (int) round(($ratingDb[$n] ?? 0) / $jumlahRating * 100) : 0,
         ]);
 
+        // Grading tiket yang masuk ke unit ini (Merah / Kuning / Hijau)
+        $grading = Aduan::jumlahPerGrading(clone $dasar);
+
         return view('unit.dashboard', compact(
             'total', 'diproses', 'dikoordinasikan', 'selesai', 'terbaru',
-            'jumlahRating', 'rataRating', 'sebaranRating'
+            'jumlahRating', 'rataRating', 'sebaranRating', 'grading'
         ));
     }
 }

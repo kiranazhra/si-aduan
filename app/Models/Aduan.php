@@ -150,6 +150,27 @@ class Aduan extends Model
             : $query->whereRaw('1 = 0');
     }
 
+    /**
+     * Jumlah aduan per grading pada query yang diberikan (semua aduan bila kosong).
+     * Hasil: ['merah' => .., 'kuning' => .., 'hijau' => .., 'kosong' => ..]; kosong = belum digrading.
+     */
+    public static function jumlahPerGrading(?Builder $query = null): array
+    {
+        $r = ($query ?? static::query())
+            ->selectRaw("SUM(prioritas = '" . PrioritasAduan::Tinggi->value . "') AS merah, "
+                . "SUM(prioritas = '" . PrioritasAduan::Sedang->value . "') AS kuning, "
+                . "SUM(prioritas = '" . PrioritasAduan::Rendah->value . "') AS hijau, "
+                . "SUM(prioritas IS NULL) AS kosong")
+            ->first();
+
+        return [
+            'merah'  => (int) ($r->merah ?? 0),
+            'kuning' => (int) ($r->kuning ?? 0),
+            'hijau'  => (int) ($r->hijau ?? 0),
+            'kosong' => (int) ($r->kosong ?? 0),
+        ];
+    }
+
     // ── Aksi (dipakai bersama oleh Admin dan Petugas Unit) ─
     /** Catat satu baris di riwayat aduan, dengan status aduan saat ini. */
     public function catat(JenisRiwayat $jenis, string $judul, ?User $oleh = null, ?string $catatan = null, ?int $unitId = null): RiwayatAduan

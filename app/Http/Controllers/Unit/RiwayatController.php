@@ -15,6 +15,7 @@ class RiwayatController extends Controller
     public function index(Request $request)
     {
         $pengguna = Auth::user();
+        $q        = trim((string) $request->query('q', ''));
         $f        = PeriodeFilter::dari($request);
 
         $query = Aduan::query()
@@ -24,11 +25,19 @@ class RiwayatController extends Controller
             ->latest('selesai_pada')
             ->latest('id');
 
+        if ($q !== '') {
+            $query->where(function ($w) use ($q) {
+                $w->where('nomor_tiket', 'like', "%{$q}%")
+                  ->orWhere('judul', 'like', "%{$q}%");
+            });
+        }
+
         // Filter tanggal / bulan / tahun (berdasarkan Tanggal Selesai)
         PeriodeFilter::terapkan($query, 'selesai_pada', $f);
 
         // Unduh Excel (?export=xlsx) atau cetak PDF (?cetak=1): tabel saja, semua baris sesuai filter
-        if ($balasan = EksporTiketUnit::jawab($request, $query, 'riwayat', 'Riwayat Selesai', $pengguna->unit->nama ?? '-', $f)) {
+        $info = $q !== '' ? ['Pencarian: ' . $q] : [];
+        if ($balasan = EksporTiketUnit::jawab($request, $query, 'riwayat', 'Riwayat Selesai', $pengguna->unit->nama ?? '-', $f, $info)) {
             return $balasan;
         }
 
@@ -38,6 +47,6 @@ class RiwayatController extends Controller
             'selesai_pada'
         );
 
-        return view('unit.riwayat', compact('selesai', 'f', 'daftarTahun'));
+        return view('unit.riwayat', compact('selesai', 'q', 'f', 'daftarTahun'));
     }
 }

@@ -63,15 +63,21 @@ class Wa
             . "Salam,\nAdmin RSUD H. Damanhuri Barabai";
     }
 
-    /** Pesan solusi ke pelapor. Beri $solusi = '__SOLUSI__' untuk membuat templat pratinjau. */
+    /**
+     * Pesan pemberitahuan ke pelapor bahwa aduannya sudah ditanggapi.
+     *
+     * Isi solusi tidak ikut dikirim lewat WhatsApp; pelapor membacanya di aplikasi (halaman Cek Status).
+     * Parameter $solusi tetap dipertahankan agar pemanggil lama dan pratinjau di form admin
+     * ('__SOLUSI__') tidak perlu diubah.
+     */
     public static function pesanSolusi(Aduan $aduan, string $solusi): string
     {
         $nama = $aduan->anonim || ! $aduan->nama_pelapor ? 'Pelapor' : $aduan->nama_pelapor;
 
         return "Yth. Bpk/Ibu {$nama},\n\n"
-            . "Terima kasih telah menyampaikan pengaduan Anda ke RSUD H. Damanhuri Barabai.\n\n"
+            . "Aduan Anda telah kami tanggapi di aplikasi SI ADUAN.\n\n"
             . "Nomor tiket: {$aduan->nomor_tiket}\n\n"
-            . "{$solusi}\n\n"
+            . "Terima kasih telah menyampaikan aduan Anda ke RSUD H. Damanhuri Barabai.\n\n"
             . "Hormat kami,\nTim Humas RSUD H. Damanhuri Barabai";
     }
 }
