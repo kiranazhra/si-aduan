@@ -3,6 +3,7 @@
 @section('title', 'Rekap Grading Unit')
 
 @section('content')
+<style media="print">@page { size: A4 portrait; margin: 8mm 10mm; }</style>
 @php
     $kartu = [
         ['label' => 'Merah',  'sub' => '1x24 Jam',    'nilai' => $jumlah['merah'],  'cls' => 'bg-red-50 text-red-600',     'titik' => 'bg-red-500'],

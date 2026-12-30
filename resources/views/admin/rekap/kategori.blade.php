@@ -3,6 +3,7 @@
 @section('title', 'Rekap Kategori Aduan')
 
 @section('content')
+<style media="print">@page { size: A4 portrait; margin: 8mm 10mm; }</style>
 @php
     $maks = max(1, (int) $baris->max('total'));
     $kartu = [

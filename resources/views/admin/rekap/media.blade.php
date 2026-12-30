@@ -3,6 +3,7 @@
 @section('title', 'Rekap Media / Sarana')
 
 @section('content')
+<style media="print">@page { size: A4 portrait; margin: 8mm 10mm; }</style>
 @php
     $irisan = $semua->map(fn ($r) => ['name' => $r->nama, 'value' => $r->total, 'color' => $r->warna])->all();
 @endphp

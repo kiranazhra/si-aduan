@@ -19,9 +19,9 @@
         <img src="{{ asset('images/logo-hst.png') }}" alt="Lambang Kabupaten Hulu Sungai Tengah" style="height:70px; width:auto; flex-shrink:0;">
         <div style="flex:1; text-align:center; color:#000;">
             <div style="font-size:13px; font-weight:700; letter-spacing:.2px;">PEMERINTAH KABUPATEN HULU SUNGAI TENGAH</div>
-            <div style="font-size:15px; font-weight:800; letter-spacing:.2px;">DINAS KESEHATAN</div>
+            <div style="font-size:14px; font-weight:800; letter-spacing:.2px;">DINAS KESEHATAN</div>
             <div style="font-size:16px; font-weight:800; letter-spacing:.3px;">UPT RSUD H. DAMANHURI BARABAI</div>
-            <div style="font-size:10px; margin-top:3px; color:#1f2937;">
+            <div style="font-size:10px; margin-top:2px; color:#1f2937;">
                 Jalan Murakata Nomor 4 Barabai Barat, Hulu Sungai Tengah, Kalimantan Selatan 71314<br>
                 Telepon: 08115008080 &middot; Laman: www.rshdbarabai.com &middot; Pos-el: rshd@hstkab.go.id
             </div>

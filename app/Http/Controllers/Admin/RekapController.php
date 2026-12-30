@@ -71,7 +71,7 @@ class RekapController extends Controller
             ->latest('dibuat_pada')->latest('id');
 
         if ($this->ekspor($request)) {
-            return $this->csvTiket("rekap-data-aduan-{$u['tahun']}.xlsx", $tabel);
+            return $this->csvTiket("rekap-data-aduan-{$u['tahun']}.xlsx", $tabel, $u, 'Rekap Data Aduan');
         }
 
         return view('admin.rekap.data', $u + [
@@ -102,7 +102,7 @@ class RekapController extends Controller
         if ($this->ekspor($request)) {
             return XlsxExport::unduh("rekap-kategori-{$u['tahun']}.xlsx",
                 ['Kategori', 'Total', 'Diproses', 'Dikoordinasikan', 'Selesai', '% Total'],
-                $baris->map(fn ($r) => [$r->nama, $r->total, $r->diproses, $r->dikoordinasikan, $r->selesai, $r->pct . '%']));
+                $baris->map(fn ($r) => [$r->nama, $r->total, $r->diproses, $r->dikoordinasikan, $r->selesai, $r->pct . '%']), $this->kop('Rekap Kategori Aduan', $u));
         }
 
         return view('admin.rekap.kategori', $u + [
@@ -129,7 +129,7 @@ class RekapController extends Controller
         if ($this->ekspor($request)) {
             return XlsxExport::unduh("rekap-lokasi-{$u['tahun']}.xlsx",
                 ['Lokasi', 'Total', 'Diproses', 'Dikoordinasikan', 'Selesai', '% Total'],
-                $baris->map(fn ($r) => [$r->nama, $r->total, $r->diproses, $r->dikoordinasikan, $r->selesai, $r->pct . '%']));
+                $baris->map(fn ($r) => [$r->nama, $r->total, $r->diproses, $r->dikoordinasikan, $r->selesai, $r->pct . '%']), $this->kop('Rekap Lokasi / Ruangan', $u));
         }
 
         $tertinggi = $baris->first();
@@ -178,7 +178,7 @@ class RekapController extends Controller
         if ($this->ekspor($request)) {
             return XlsxExport::unduh("rekap-media-{$u['tahun']}.xlsx",
                 ['Saluran', 'Total', 'Selesai', '% Total'],
-                $baris->map(fn ($r) => [$r->nama, $r->total, $r->selesai, $r->pct . '%']));
+                $baris->map(fn ($r) => [$r->nama, $r->total, $r->selesai, $r->pct . '%']), $this->kop('Rekap Media / Sarana', $u));
         }
 
         return view('admin.rekap.media', $u + [
@@ -228,7 +228,7 @@ class RekapController extends Controller
         if ($this->ekspor($request)) {
             return XlsxExport::unduh("rekap-rating-unit-{$u['tahun']}.xlsx",
                 ['Unit', 'Jumlah Ulasan', 'Rata-rata (dari 5)', 'Sangat Puas (5)', 'Puas (4)', 'Cukup Puas (3)', 'Kurang Puas (2)', 'Tidak Puas (1)'],
-                $baris->map(fn ($r) => [$r->nama, $r->total, $r->rata, $r->per[5], $r->per[4], $r->per[3], $r->per[2], $r->per[1]]));
+                $baris->map(fn ($r) => [$r->nama, $r->total, $r->rata, $r->per[5], $r->per[4], $r->per[3], $r->per[2], $r->per[1]]), $this->kop('Rekap Rating Pelayanan per Unit', $u));
         }
 
         return view('admin.rekap.rating', $u + [
@@ -256,7 +256,7 @@ class RekapController extends Controller
         if ($this->ekspor($request)) {
             return XlsxExport::unduh("rekap-grading-unit-{$u['tahun']}.xlsx",
                 ['Unit', 'Total Aduan', 'Merah (1x24 Jam)', 'Kuning (3 Hari Kerja)', 'Hijau (7 Hari Kerja)', 'Belum Digrading'],
-                $baris->map(fn ($r) => [$r->nama, $r->total, $r->merah, $r->kuning, $r->hijau, $r->kosong]));
+                $baris->map(fn ($r) => [$r->nama, $r->total, $r->merah, $r->kuning, $r->hijau, $r->kosong]), $this->kop('Rekap Grading Unit', $u));
         }
 
         return view('admin.rekap.grading', $u + [
@@ -286,7 +286,7 @@ class RekapController extends Controller
             ->latest('dibuat_pada')->latest('id');
 
         if ($this->ekspor($request)) {
-            return $this->csvTiket("rekap-kesimpulan-{$u['tahun']}.xlsx", $tabel, true);
+            return $this->csvTiket("rekap-kesimpulan-{$u['tahun']}.xlsx", $tabel, $u, 'Kesimpulan', true);
         }
 
         return view('admin.rekap.kesimpulan', $u + [
@@ -486,6 +486,39 @@ class RekapController extends Controller
         ];
     }
 
+    /**
+     * Data kop surat untuk unduhan Excel: judul, keterangan (periode, unit, waktu cetak, pencetak) dan
+     * penandatangan. Isinya sama dengan kop yang tampil di cetakan PDF (components/admin/kop-cetak).
+     *
+     * @param  array<string, mixed>  $u  hasil umum()
+     * @return array{judul:string, keterangan:string, oleh:string, tanggal:string}
+     */
+    private function kop(string $judul, array $u): array
+    {
+        if (! empty($u['tanggal'])) {
+            $periode = Carbon::parse($u['tanggal'])->locale('id')->translatedFormat('d F Y');
+        } elseif (! empty($u['bulan'])) {
+            $periode = Carbon::createFromDate((int) $u['tahun'], (int) $u['bulan'], 1)->locale('id')->translatedFormat('F Y');
+        } else {
+            $periode = 'Tahun ' . $u['tahun'];
+        }
+
+        $unit = 'Semua Unit';
+        if (! empty($u['unitId'])) {
+            $unit = collect($u['daftarUnit'])->firstWhere('id', (int) $u['unitId'])->nama ?? $unit;
+        }
+
+        $sekarang = now()->locale('id');
+        $oleh     = (string) (auth()->user()->name ?? '');
+
+        return [
+            'judul'      => $judul,
+            'keterangan' => "Periode: {$periode} · Unit: {$unit} · Dicetak: " . $sekarang->translatedFormat('j F Y, H.i') . ' oleh ' . $oleh,
+            'oleh'       => $oleh,
+            'tanggal'    => $sekarang->translatedFormat('j F Y'),
+        ];
+    }
+
     private function kataCari(Request $request): string
     {
         return trim((string) $request->query('q', ''));
@@ -581,7 +614,7 @@ class RekapController extends Controller
         ])->sortByDesc('rata')->values();
     }
 
-    private function csvTiket(string $namaFile, Builder $tabel, bool $denganWaktu = false)
+    private function csvTiket(string $namaFile, Builder $tabel, array $u, string $judul, bool $denganWaktu = false)
     {
         $header = ['No. Tiket', 'Pelapor', 'Tanggal', 'Judul', 'Kategori', 'Lokasi', 'Unit', 'Status', 'Grading'];
         if ($denganWaktu) {
@@ -607,6 +640,6 @@ class RekapController extends Controller
             return $r;
         });
 
-        return XlsxExport::unduh($namaFile, $header, $baris);
+        return XlsxExport::unduh($namaFile, $header, $baris, $this->kop($judul, $u));
     }
 }

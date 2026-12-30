@@ -59,7 +59,17 @@ class EksporTiketUnit
         if ($request->query('export') === 'xlsx') {
             $nama = ($jenis === 'riwayat' ? 'riwayat-selesai-' : 'tiket-unit-') . Str::slug($unit) . '-' . now()->format('Ymd') . '.xlsx';
 
-            return XlsxExport::unduh($nama, self::header($jenis), self::baris($query->lazy(), $jenis));
+            $oleh = (string) (auth()->user()->name ?? '');
+            $kop  = [
+                'judul'      => $judul,
+                'keterangan' => 'Periode: ' . PeriodeFilter::label($f) . ' · Unit: ' . $unit
+                    . ($info ? ' · ' . implode(' · ', $info) : '')
+                    . ' · Dicetak: ' . now()->locale('id')->translatedFormat('j F Y, H.i') . ' oleh ' . $oleh,
+                'oleh'       => $oleh,
+                'tanggal'    => now()->locale('id')->translatedFormat('j F Y'),
+            ];
+
+            return XlsxExport::unduh($nama, self::header($jenis), self::baris($query->lazy(), $jenis), $kop);
         }
 
         if ($request->has('cetak')) {

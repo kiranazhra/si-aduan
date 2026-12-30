@@ -41,7 +41,7 @@
         .kop-cetak { display: none !important; }
         .ttd-cetak { display: none !important; }
         @media print {
-            @page { size: A4 landscape; margin: 10mm; }
+            @page { size: A4 landscape; margin: 8mm 10mm; }
 
             body { background: #fff !important; }
 
@@ -59,8 +59,14 @@
             .ttd-cetak {
                 display: flex !important;
                 justify-content: flex-end !important;
-                margin-top: 24px !important;
+                margin-top: 14px !important;
             }
+
+            /* Kop dipadatkan agar lebih banyak baris data muat per halaman */
+            .kop-cetak img { height: 54px !important; }
+            .kop-cetak h1 { margin: 0 !important; font-size: 13px !important; }
+            .kop-cetak > div[style*="margin-bottom:10px"] { margin-bottom: 6px !important; }
+            .kop-cetak > div[style*="border-bottom:3px"] { margin-top: 4px !important; }
 
             /* Halaman cetak pakai lebar penuh, bukan lebar layar (max-w-*) */
             main > div[class^="max-w-"] { max-width: 100% !important; }
@@ -78,12 +84,13 @@
                 width: 100% !important;
                 table-layout: auto !important;
                 border-collapse: collapse !important;
-                font-size: 10px !important;
+                font-size: 9px !important;
+                line-height: 1.25 !important;
             }
             .rekap-tabel th,
             .rekap-tabel td {
                 border: 1px solid #000 !important;
-                padding: 4px 6px !important;
+                padding: 2px 5px !important;
                 white-space: normal !important;
                 word-break: break-word;
                 color: #000 !important;
@@ -96,6 +103,21 @@
             .rekap-tabel thead { display: table-header-group !important; }
             .rekap-tabel tr { break-inside: avoid; page-break-inside: avoid; }
             .ttd-cetak { break-inside: avoid; page-break-inside: avoid; }
+            .rekap-tabel td:first-child { white-space: nowrap !important; }
+        }
+    </style>
+    <style>
+        /* Sidebar setinggi halaman. Ditulis sebagai CSS biasa agar berlaku tanpa build ulang */
+        .sb-bawah { margin-top: auto; position: sticky; bottom: 0; }
+        .sb-foto { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        @media (max-width: 767px) {
+            aside.sb { overflow-y: auto; }
+        }
+        @media (min-width: 768px) {
+            .sb-bungkus { display: flex; flex-direction: column; }
+            aside.sb { flex: 1 0 auto; position: relative; background: #1f385c; }
+            .sb-foto { height: 100vh; }
+            .sb-atas { position: sticky; top: 0; }
         }
     </style>
 </head>
@@ -119,16 +141,19 @@
     <div x-show="menu" x-cloak @click="menu = false" class="md:hidden no-print fixed inset-0 z-30 bg-slate-900/30"></div>
 
     {{-- Sidebar --}}
-    <div class="relative no-print shrink-0" :class="collapsed ? 'md:w-[76px]' : 'md:w-64'">
-    <aside class="w-56 border-r border-slate-100 flex-col overflow-y-auto md:sticky md:top-0 md:h-screen transition-all duration-300"
+    <div class="sb-bungkus relative no-print shrink-0" :class="collapsed ? 'md:w-[76px]' : 'md:w-64'">
+    <aside class="sb w-56 border-r border-slate-100 flex-col transition-all duration-300"
            :class="[menu ? 'flex fixed inset-y-0 left-0 z-40 md:static' : 'hidden md:flex', collapsed ? 'md:w-[76px]' : 'md:w-64']">
 
-        {{-- Foto latar, menutupi seluruh tinggi sidebar dari atas sampai bawah --}}
+        {{-- Foto latar setinggi layar, memudar ke warna sidebar di bagian bawah --}}
         <img src="{{ asset('images/sidebar-bg.jpg') }}" alt=""
-             class="absolute inset-0 w-full h-full object-cover pointer-events-none select-none" style="z-index: 0;">
-        <div class="absolute inset-0" style="z-index: 1; background: linear-gradient(180deg, rgba(13,42,84,0.62) 0%, rgba(15,46,90,0.72) 100%);"></div>
+             class="sb-foto object-cover pointer-events-none select-none" style="z-index: 0;">
+        <div class="sb-foto" style="z-index: 1; background: linear-gradient(180deg, rgba(13,42,84,0.62) 0%, rgba(15,46,90,0.72) 70%, #1f385c 100%);"></div>
 
-        <div class="relative flex flex-col h-full" style="z-index: 10;">
+        <div class="relative flex flex-col flex-1" style="z-index: 10;">
+
+        {{-- Logo dan menu menempel di atas saat digulir --}}
+        <div class="sb-atas">
 
         {{-- Logo --}}
         <div class="px-4 py-4 border-b border-white/15 flex items-center gap-2.5" :class="collapsed ? 'justify-center px-2' : ''">
@@ -140,7 +165,7 @@
         </div>
 
         {{-- Menu --}}
-        <nav class="flex-1 p-3 space-y-0.5">
+        <nav class="p-3 space-y-0.5">
             @foreach ($menu as $m)
                 @php $aktif = request()->routeIs($m['aktif']); @endphp
                 <a href="{{ route($m['rute']) }}" title="{{ $m['label'] }}"
@@ -158,9 +183,10 @@
                 </div>
             @endif
         </nav>
+        </div>
 
         {{-- Info pengguna --}}
-        <div class="p-3 border-t border-white/15 space-y-2">
+        <div class="sb-bawah p-3 border-t border-white/15 space-y-2">
             <div :class="collapsed ? 'text-center' : ''" x-show="!collapsed" x-cloak>
                 <div class="text-sm font-semibold text-white truncate px-1">{{ $pengguna->name }}</div>
                 <div class="text-xs text-white/60 truncate px-1">{{ $peran->label() }}</div>

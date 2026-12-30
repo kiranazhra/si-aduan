@@ -11,6 +11,7 @@ class DatabaseSeeder extends Seeder
         // Urutan penting: unit harus ada sebelum akun petugas unit.
         $this->call([
             UnitSeeder::class,
+            PenanggungJawabDummySeeder::class,
             DataAwalSeeder::class,
         ]);
 
