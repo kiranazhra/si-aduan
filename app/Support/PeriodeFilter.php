@@ -83,6 +83,14 @@ class PeriodeFilter
         return 'Semua periode';
     }
 
+    /** Teks rentang untuk halaman rekap, contoh: "1 Maret 2025 – 15 November 2026". */
+    public static function labelRentang(string $dari, string $sampai): string
+    {
+        $tulis = fn (string $t) => Carbon::parse($t)->locale('id')->translatedFormat('j F Y');
+
+        return $dari === $sampai ? $tulis($dari) : $tulis($dari) . ' – ' . $tulis($sampai);
+    }
+
     public static function aktif(array $f): bool
     {
         return (bool) ($f['tanggal'] || $f['bulan'] || $f['tahun']);

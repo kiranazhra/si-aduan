@@ -103,7 +103,7 @@
                             <td class="py-3 px-4 text-slate-600 text-xs max-w-[240px]">
                                 <span class="line-clamp-2 leading-snug">{{ $t->judul }}</span>
                             </td>
-                            <td class="py-3 px-4"><x-admin.prioritas-badge :prioritas="$t->prioritas" /></td>
+                            <td class="py-3 px-4"><x-admin.prioritas-badge :prioritas="$t->prioritas" /> <x-admin.waktu-badge :aduan="$t" /></td>
                             <td class="py-3 px-4 text-slate-500 text-xs whitespace-nowrap">{{ $t->dibuat_pada?->locale('id')->translatedFormat('d M Y') }}</td>
                             <td class="py-3 px-4"><x-admin.status-badge :status="$t->status" /></td>
                             <td class="py-3 px-4">

@@ -8,30 +8,23 @@ class RekapUi
 {
     /**
      * Isi atribut @click untuk membuka jendela "Detail" di halaman rekap.
-     * Ikut membawa filter Bulan/Tanggal/Unit yang sedang aktif di halaman,
+     * Ikut membawa filter rentang tanggal dan Unit yang sedang aktif di halaman,
      * supaya isi jendela detail konsisten dengan filter yang dipilih pengguna.
      *
-     * Contoh: <button @click="{{ RekapUi::detail('Selesai', 'status', 'selesai', $tahun, $bulan, $tanggal, $unitId) }}">
+     * Contoh: <button @click="{{ RekapUi::detail('Selesai', 'status', 'selesai', $dari, $sampai, $unitId) }}">
      */
     public static function detail(
         string $judul,
         string $by,
         string|int|null $nilai,
-        int $tahun,
-        ?int $bulan = null,
-        ?string $tanggal = null,
+        string $dari,
+        string $sampai,
         ?int $unitId = null,
     ): string {
-        $param = ['tahun' => $tahun, 'by' => $by];
+        $param = ['dari' => $dari, 'sampai' => $sampai, 'by' => $by];
 
         if ($nilai !== null) {
             $param['nilai'] = $nilai;
-        }
-        if ($bulan !== null) {
-            $param['bulan'] = $bulan;
-        }
-        if ($tanggal !== null) {
-            $param['tanggal'] = $tanggal;
         }
         if ($unitId !== null) {
             $param['unit_id'] = $unitId;

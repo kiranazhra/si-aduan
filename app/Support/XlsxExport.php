@@ -44,10 +44,14 @@ class XlsxExport
         'Merah'           => 15,
         'Kuning'          => 16,
         'Hijau'           => 17,
-        'Diproses'        => 18,
+        'Diterima'        => 18,
         'Dikoordinasikan' => 16,
         'Selesai'         => 17,
         'Belum digrading' => 19,
+        'Terlambat'       => 15,
+        'Tepat Waktu'     => 17,
+        'Dalam Batas Waktu' => 18,
+        'Belum Digrading' => 19,
     ];
 
     private const KOP_BARIS = [
@@ -170,9 +174,23 @@ class XlsxExport
         // 1) Isi tabel ditulis ke berkas sementara (hemat memori untuk data besar)
         $berkasData = tempnam(sys_get_temp_dir(), 'xlsd');
         $out = fopen($berkasData, 'w');
+        $adaBagian = false;
         $n = $barisJudul;
         foreach ($baris as $b) {
             $n++;
+            // Baris penanda tabel baru: judul tabel + judul kolomnya sendiri
+            if (isset($b['bagian'])) {
+                $n++; // satu baris kosong sebagai jarak
+                fwrite($out, '<row r="' . $n . '">' . self::sel('A' . $n, self::G_TTD_NAMA, $b['bagian']) . '</row>');
+                $n++;
+                fwrite($out, '<row r="' . $n . '" ht="24" customHeight="1">');
+                foreach (array_values($b['header']) as $i => $h) {
+                    fwrite($out, self::sel(self::kolom($i) . $n, self::G_JUDUL_KOLOM, (string) $h));
+                }
+                fwrite($out, '</row>');
+                $adaBagian = true;
+                continue;
+            }
             fwrite($out, '<row r="' . $n . '">');
             foreach (array_values($b) as $i => $v) {
                 if ($i >= $jumlahKolom) {
@@ -241,7 +259,9 @@ class XlsxExport
         stream_copy_to_stream($in, $s);
         fclose($in);
         fwrite($s, $bawah . '</sheetData>');
-        fwrite($s, '<autoFilter ref="A' . $barisJudul . ':' . $akhir . $barisAkhirData . '"/>');
+        if (! $adaBagian) {
+            fwrite($s, '<autoFilter ref="A' . $barisJudul . ':' . $akhir . $barisAkhirData . '"/>');
+        }
         if ($gabung) {
             fwrite($s, '<mergeCells count="' . count($gabung) . '">');
             foreach ($gabung as $g) {
@@ -263,7 +283,7 @@ class XlsxExport
         $wb = self::HEAD . '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
             . '<sheets><sheet name="Rekap" sheetId="1" r:id="rId1"/></sheets>'
             . '<definedNames>'
-            . '<definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Rekap!$A$' . $barisJudul . ':$' . $akhir . '$' . $barisAkhirData . '</definedName>'
+            . ($adaBagian ? '' : '<definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Rekap!$A$' . $barisJudul . ':$' . $akhir . '$' . $barisAkhirData . '</definedName>')
             . '<definedName name="_xlnm.Print_Titles" localSheetId="0">Rekap!$' . $barisJudul . ':$' . $barisJudul . '</definedName>'
             . '</definedNames></workbook>';
 

@@ -10,9 +10,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Aduan;
 use App\Models\PesanWhatsapp;
 use App\Models\Unit;
+use App\Support\KetepatanWaktu;
 use App\Support\PesanValidasi;
 use App\Support\Wa;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
@@ -24,9 +26,18 @@ class TiketController extends Controller
         $q      = trim((string) $request->query('q', ''));
         $status = (string) $request->query('status', '');
 
+        $grading = (string) $request->query('grading', '');
+        $waktu   = (string) $request->query('waktu', '');
+        $grading = PrioritasAduan::tryFrom($grading) || $grading === 'kosong' ? $grading : '';
+        $waktu   = isset(Aduan::WAKTU_LABEL[$waktu]) ? $waktu : '';
+
         $query = Aduan::with(['kategori', 'unit'])
             ->latest('dibuat_pada')
             ->latest('id');
+
+        if ($grading !== '') {
+            $grading === 'kosong' ? $query->whereNull('prioritas') : $query->where('prioritas', $grading);
+        }
 
         if (StatusAduan::tryFrom($status)) {
             $query->where('status', $status);
@@ -42,10 +53,15 @@ class TiketController extends Controller
             });
         }
 
-        $tiket      = $query->paginate(15)->withQueryString();
+        // Diurutkan menurut kemendesakan, lalu dipotong per halaman.
+        $semua = KetepatanWaktu::urutMendesak(KetepatanWaktu::saring($query, $waktu)->get());
+        $hal   = LengthAwarePaginator::resolveCurrentPage();
+        $tiket = (new LengthAwarePaginator($semua->forPage($hal, 15)->values(), $semua->count(), 15, $hal, [
+            'path' => $request->url(),
+        ]))->withQueryString();
         $totalSemua = Aduan::count();
 
-        return view('admin.tiket.index', compact('tiket', 'totalSemua', 'q', 'status'));
+        return view('admin.tiket.index', compact('tiket', 'totalSemua', 'q', 'status', 'grading', 'waktu'));
     }
 
     /** Halaman detail tiket. */
@@ -96,7 +112,7 @@ class TiketController extends Controller
     /**
      * Jawaban terakhir dari petugas unit saat menandai tiket Selesai. Dipakai untuk mengisi
      * form solusi admin secara otomatis. Catatan admin sendiri dan catatan sementara
-     * (mis. saat status masih Diproses) tidak ikut diambil.
+     * (mis. saat status masih Diterima) tidak ikut diambil.
      *
      * @return array{teks: string, petugas: string, unit: ?string}|null
      */
@@ -152,7 +168,7 @@ class TiketController extends Controller
             ->with('success', "Tiket diteruskan ke {$unit->nama} dengan grading {$grading->label()} ({$grading->waktuLabel()}).");
     }
 
-    /** Perbarui status (Diproses / Dikoordinasikan / Selesai) dengan catatan opsional. */
+    /** Perbarui status (Diterima / Dikoordinasikan / Selesai) dengan catatan opsional. */
     public function ubahStatus(Request $request, Aduan $aduan)
     {
         $pengguna = $request->user();

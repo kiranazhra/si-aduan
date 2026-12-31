@@ -22,13 +22,13 @@ class AdminController extends Controller
         $stats = [
             ['label' => 'Total Pengaduan', 'value' => $totalAduan, 'icon' => 'inbox', 'color' => 'bg-blue-50 text-blue-600'],
             ['label' => 'Selesai', 'value' => $selesai, 'icon' => 'check_circle', 'color' => 'bg-emerald-50 text-emerald-600'],
-            ['label' => 'Diproses', 'value' => $diproses, 'icon' => 'autorenew', 'color' => 'bg-amber-50 text-amber-600'],
+            ['label' => 'Diterima', 'value' => $diproses, 'icon' => 'autorenew', 'color' => 'bg-amber-50 text-amber-600'],
             ['label' => 'Dikoordinasikan', 'value' => $dikoordinasikan, 'icon' => 'swap_horiz', 'color' => 'bg-blue-50 text-blue-600'],
         ];
 
         $pieData = [
             ['name' => 'Selesai', 'value' => $selesai, 'color' => '#059669'],
-            ['name' => 'Diproses', 'value' => $diproses, 'color' => '#f59e0b'],
+            ['name' => 'Diterima', 'value' => $diproses, 'color' => '#f59e0b'],
             ['name' => 'Dikoordinasikan', 'value' => $dikoordinasikan, 'color' => '#3b82f6'],
         ];
 

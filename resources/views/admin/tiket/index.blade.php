@@ -24,9 +24,26 @@
             @endforeach
         </select>
 
+        <select name="grading" onchange="this.form.submit()"
+                class="border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-navy transition bg-white">
+            <option value="">Semua Grading</option>
+            @foreach (\App\Enums\PrioritasAduan::pilihan() as $g)
+                <option value="{{ $g->value }}" @selected($grading === $g->value)>{{ $g->label() }}</option>
+            @endforeach
+            <option value="kosong" @selected($grading === 'kosong')>Belum digrading</option>
+        </select>
+
+        <select name="waktu" onchange="this.form.submit()"
+                class="border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-navy transition bg-white">
+            <option value="">Semua Keterangan Waktu</option>
+            @foreach (\App\Models\Aduan::WAKTU_LABEL as $kode => $label)
+                <option value="{{ $kode }}" @selected($waktu === $kode)>{{ $label }}</option>
+            @endforeach
+        </select>
+
         <button type="submit" class="grad-btn text-white text-sm font-semibold rounded-xl px-4 py-2 transition">Cari</button>
 
-        @if ($q !== '' || $status !== '')
+        @if ($q !== '' || $status !== '' || $grading !== '' || $waktu !== '')
             <a href="{{ route('admin.tickets') }}" class="text-sm text-slate-500 hover:text-slate-700 flex items-center gap-1 self-center">
                 <span class="material-icons-outlined" style="font-size: 18px;">close</span> Reset
             </a>
@@ -39,7 +56,7 @@
             <table class="w-full text-sm">
                 <thead class="bg-slate-50 border-b border-slate-100">
                     <tr>
-                        @foreach (['No. Tiket', 'Pelapor', 'Kategori', 'Grading', 'Status', 'Tanggal', 'Aksi'] as $h)
+                        @foreach (['No. Tiket', 'Pelapor', 'Kategori', 'Grading', 'Keterangan Waktu', 'Status', 'Tanggal', 'Aksi'] as $h)
                             <th class="text-left py-3 px-4 text-xs font-bold text-slate-500 whitespace-nowrap">{{ $h }}</th>
                         @endforeach
                     </tr>
@@ -51,6 +68,8 @@
                             <td class="py-3 px-4 text-slate-600 text-xs">{{ $t->anonim ? 'Anonim' : $t->nama_pelapor }}</td>
                             <td class="py-3 px-4 text-slate-600 text-xs">{{ $t->kategori->nama ?? '-' }}</td>
                             <td class="py-3 px-4"><x-admin.prioritas-badge :prioritas="$t->prioritas" /></td>
+                            <td class="py-3 px-4 whitespace-nowrap"><x-admin.waktu-badge :aduan="$t" />
+                                <div class="text-[11px] text-slate-400 mt-1">{{ $t->batasWaktu() ? 'Batas ' . $t->labelBatasWaktu() : '' }}</div></td>
                             <td class="py-3 px-4"><x-admin.status-badge :status="$t->status" /></td>
                             <td class="py-3 px-4 text-slate-500 text-xs whitespace-nowrap">{{ $t->dibuat_pada?->locale('id')->translatedFormat('d M Y') }}</td>
                             <td class="py-3 px-4">
@@ -62,7 +81,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="py-10 text-center text-slate-400 text-sm">Tidak ada tiket yang sesuai filter.</td></tr>
+                        <tr><td colspan="8" class="py-10 text-center text-slate-400 text-sm">Tidak ada tiket yang sesuai filter.</td></tr>
                     @endforelse
                 </tbody>
             </table>

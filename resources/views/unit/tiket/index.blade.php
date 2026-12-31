@@ -44,7 +44,7 @@
             <table class="w-full text-sm">
                 <thead class="bg-slate-50 border-b border-slate-100">
                     <tr>
-                        @foreach (['No. Tiket', 'Ringkasan Aduan', 'Grading', 'Tanggal Masuk', 'Status', 'Aksi'] as $h)
+                        @foreach (['No. Tiket', 'Ringkasan Aduan', 'Grading', 'Tanggal Masuk', 'Status', 'Keterangan', 'Aksi'] as $h)
                             <th class="text-left py-3 px-4 text-xs font-bold text-slate-400 whitespace-nowrap">{{ $h }}</th>
                         @endforeach
                     </tr>
@@ -59,6 +59,7 @@
                             <td class="py-3 px-4"><x-admin.prioritas-badge :prioritas="$t->prioritas" /></td>
                             <td class="py-3 px-4 text-slate-500 text-xs whitespace-nowrap">{{ $t->dibuat_pada?->locale('id')->translatedFormat('d M Y') }}</td>
                             <td class="py-3 px-4"><x-admin.status-badge :status="$t->status" /></td>
+                            <td class="py-3 px-4"><x-admin.waktu-badge :aduan="$t" /></td>
                             <td class="py-3 px-4">
                                 @if ($t->status !== \App\Enums\StatusAduan::Selesai)
                                     <a href="{{ route('unit.tickets.show', ['aduan' => $t->nomor_tiket]) }}"
@@ -77,7 +78,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-10 text-center text-slate-400 text-sm">
+                            <td colspan="7" class="py-10 text-center text-slate-400 text-sm">
                                 <span class="material-icons-outlined block mb-2 text-slate-200" style="font-size: 38px;">search_off</span>
                                 Tidak ada tiket yang sesuai filter.
                             </td>

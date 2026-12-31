@@ -19,7 +19,7 @@
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         @foreach ($bagian as $b)
-            <a href="{{ route($b['rute'], ['tahun' => $tahun]) }}"
+            <a href="{{ route($b['rute'], ['dari' => $dari, 'sampai' => $sampai]) }}"
                class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 text-left hover:border-navy hover:shadow-md transition-all group">
                 <div class="w-10 h-10 rounded-xl grad-btn flex items-center justify-center mb-3 group-hover:opacity-90 transition">
                     <span class="material-icons-outlined text-white" style="font-size: 22px;">{{ $b['ikon'] }}</span>

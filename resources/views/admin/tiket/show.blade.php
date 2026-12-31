@@ -7,7 +7,7 @@
 @php
     $status   = $aduan->status instanceof \BackedEnum ? $aduan->status->value : (string) $aduan->status;
     $konfigStatus = [
-        'diproses'        => ['label' => 'Diproses',        'bg' => 'bg-amber-100',   'teks' => 'text-amber-700',   'titik' => 'bg-amber-500'],
+        'diproses'        => ['label' => 'Diterima',        'bg' => 'bg-amber-100',   'teks' => 'text-amber-700',   'titik' => 'bg-amber-500'],
         'dikoordinasikan' => ['label' => 'Dikoordinasikan', 'bg' => 'bg-blue-100',    'teks' => 'text-blue-700',    'titik' => 'bg-blue-500'],
         'selesai'         => ['label' => 'Selesai',         'bg' => 'bg-emerald-100', 'teks' => 'text-emerald-700', 'titik' => 'bg-emerald-500'],
     ];
@@ -59,6 +59,7 @@
             <div class="flex items-center gap-2">
                 <span class="text-slate-400">Grading</span>
                 <x-admin.prioritas-badge :prioritas="$grading" />
+                <x-admin.waktu-badge :aduan="$aduan" />
                 @if ($grading)
                     <span class="text-slate-500">{{ $grading->keterangan() }} · {{ $grading->waktuLabel() }}</span>
                 @endif

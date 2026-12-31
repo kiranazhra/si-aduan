@@ -240,6 +240,42 @@ class Aduan extends Model
         return $batas !== null && ($this->selesai_pada ?? now())->greaterThan($batas);
     }
 
+    /** Keterangan ketepatan waktu penanganan terhadap batas waktu grading. */
+    public const WAKTU_LABEL = [
+        'terlambat' => 'Terlambat',
+        'tepat'     => 'Tepat Waktu',
+        'berjalan'  => 'Dalam Batas Waktu',
+        'belum'     => 'Belum Digrading',
+    ];
+
+    /**
+     * 'terlambat' : selesai setelah batas waktu, atau belum selesai dan batasnya sudah lewat
+     * 'tepat'     : selesai sebelum atau pada batas waktu
+     * 'berjalan'  : belum selesai dan batasnya belum lewat
+     * 'belum'     : belum digrading, jadi belum punya batas waktu
+     */
+    public function ketepatan(): string
+    {
+        if ($this->batasWaktu() === null) {
+            return 'belum';
+        }
+        if ($this->melewatiBatas()) {
+            return 'terlambat';
+        }
+
+        return $this->status === StatusAduan::Selesai ? 'tepat' : 'berjalan';
+    }
+
+    public function labelKetepatan(): string
+    {
+        return self::WAKTU_LABEL[$this->ketepatan()];
+    }
+
+    public function labelBatasWaktu(): string
+    {
+        return $this->batasWaktu()?->locale('id')->translatedFormat('d M Y, H.i') ?? '-';
+    }
+
     /** Tulisan penilaian, contoh: "Sangat Puas" (null bila pelapor tidak memberi penilaian). */
     public function labelRating(): ?string
     {

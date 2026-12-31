@@ -1,54 +1,37 @@
-{{-- Filter lengkap untuk halaman rekap: Tahun, Bulan, Tanggal (harian), Unit/Poli.
-     Tanggal punya prioritas tertinggi - kalau diisi, Bulan diabaikan otomatis di backend. --}}
-@props(['tahun', 'bulan' => null, 'tanggal' => null, 'unitId' => null, 'daftarTahun', 'daftarUnit'])
+{{-- Filter halaman rekap: rentang tanggal (dari - sampai) dan Unit. --}}
+@props(['dari', 'sampai', 'unitId' => null, 'daftarUnit'])
 
 @php
-    $bulanNama = [1=>'Januari',2=>'Februari',3=>'Maret',4=>'April',5=>'Mei',6=>'Juni',
-                  7=>'Juli',8=>'Agustus',9=>'September',10=>'Oktober',11=>'November',12=>'Desember'];
+    $diubah = $unitId || $dari !== now()->startOfYear()->format('Y-m-d') || $sampai !== now()->endOfYear()->format('Y-m-d');
 @endphp
 
-<form method="GET" class="no-print flex flex-wrap items-center gap-2">
-    @foreach (request()->except(['tahun', 'bulan', 'tanggal', 'unit_id', 'page', 'export', 'cetak']) as $k => $v)
+<form method="GET" class="no-print flex flex-wrap lg:flex-nowrap items-center lg:justify-end gap-1.5">
+    @foreach (request()->except(['dari', 'sampai', 'tahun', 'bulan', 'tanggal', 'unit_id', 'page', 'export', 'cetak']) as $k => $v)
         @if (is_scalar($v))
             <input type="hidden" name="{{ $k }}" value="{{ $v }}">
         @endif
     @endforeach
 
-    {{-- Tanggal harian - kalau diisi, prioritas tertinggi --}}
-    <input type="date" name="tanggal" value="{{ $tanggal }}" onchange="this.form.submit()"
-           class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:border-navy transition"
-           title="Filter per hari (mengabaikan pilihan Bulan)">
+    <input type="date" name="dari" value="{{ $dari }}" min="2000-01-01" max="2099-12-31" title="Dari tanggal" aria-label="Dari tanggal"
+           class="w-[9.25rem] border border-slate-200 rounded-xl px-2 py-2 text-xs bg-white focus:outline-none focus:border-navy transition">
+    <span class="text-xs text-slate-400">s/d</span>
+    <input type="date" name="sampai" value="{{ $sampai }}" min="2000-01-01" max="2099-12-31" title="Sampai tanggal" aria-label="Sampai tanggal"
+           class="w-[9.25rem] border border-slate-200 rounded-xl px-2 py-2 text-xs bg-white focus:outline-none focus:border-navy transition">
 
-    {{-- Bulan --}}
-    <select name="bulan" onchange="this.form.submit()"
-            class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:border-navy transition">
-        <option value="">Semua Bulan</option>
-        @foreach ($bulanNama as $angka => $nama)
-            <option value="{{ $angka }}" @selected($angka == $bulan)>{{ $nama }}</option>
-        @endforeach
-    </select>
-
-    {{-- Tahun --}}
-    <select name="tahun" onchange="this.form.submit()"
-            class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:border-navy transition">
-        @foreach ($daftarTahun as $t)
-            <option value="{{ $t }}" @selected($t == $tahun)>{{ $t }}</option>
-        @endforeach
-    </select>
-
-    {{-- Unit/Poli --}}
-    <select name="unit_id" onchange="this.form.submit()"
-            class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:border-navy transition max-w-[180px]">
+    <select name="unit_id" onchange="this.form.submit()" aria-label="Semua Unit"
+            class="border border-slate-200 rounded-xl px-2 py-2 text-xs bg-white focus:outline-none focus:border-navy transition w-32">
         <option value="">Semua Unit</option>
-        @foreach ($daftarUnit as $u)
-            <option value="{{ $u->id }}" @selected($u->id == $unitId)>{{ $u->nama }}</option>
+        @foreach ($daftarUnit as $x)
+            <option value="{{ $x->id }}" @selected($x->id == $unitId)>{{ $x->nama }}</option>
         @endforeach
     </select>
 
-    @if ($tanggal || $bulan || $unitId)
-        <a href="{{ url()->current() }}?tahun={{ $tahun }}"
-           class="text-xs text-slate-400 hover:text-red-500 flex items-center gap-1 px-2">
-            <span class="material-icons-outlined" style="font-size: 16px;">close</span>Reset
+    <button type="submit" class="grad-btn text-white text-xs font-bold rounded-xl px-3 py-2">Terapkan</button>
+
+    @if ($diubah)
+        <a href="{{ url()->current() }}{{ request()->query('bagian') ? '?' . http_build_query(['bagian' => request()->query('bagian')]) : '' }}"
+           title="Reset filter" aria-label="Reset filter" class="text-slate-400 hover:text-red-500 flex items-center">
+            <span class="material-icons-outlined" style="font-size: 18px;">close</span>
         </a>
     @endif
 </form>

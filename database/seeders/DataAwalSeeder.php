@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Kategori;
-use App\Models\Lokasi;
 use App\Models\Pengaturan;
 use Illuminate\Database\Seeder;
 
@@ -18,17 +17,8 @@ class DataAwalSeeder extends Seeder
             'Tenaga Medis & Perawat', 'Farmasi & Obat', 'Lainnya',
         ];
 
-        $lokasi = [
-            'Rawat Inap Lt. 1', 'Rawat Inap Lt. 2', 'Rawat Jalan', 'IGD', 'Farmasi',
-            'Pendaftaran', 'Laboratorium', 'Radiologi', 'Area Parkir & Umum',
-        ];
-
         foreach ($kategori as $i => $nama) {
             Kategori::firstOrCreate(['nama' => $nama], ['urutan' => $i + 1]);
-        }
-
-        foreach ($lokasi as $i => $nama) {
-            Lokasi::firstOrCreate(['nama' => $nama], ['urutan' => $i + 1]);
         }
 
         // Tombol di halaman Konfigurasi (nilai awal sama dengan prototype)

@@ -6,6 +6,7 @@
 <div class="max-w-2xl mx-auto px-4 py-14"
      x-data="{
         step: 1,
+        anon: {{ old('anonim') ? 'true' : 'false' }},
         name: '',
         phone: '',
         address: '',
@@ -44,7 +45,7 @@
             this.galatFile = '';
             this.files = Array.from(dt.files).map(f => ({ name: f.name, size: f.size }));
         },
-        get canNext1() { return this.name && this.phone && this.address },
+        get canNext1() { return this.anon || (this.name && this.phone && this.address) },
         get canNext2() { return this.category && this.location && this.date && this.time && this.title && this.desc },
      }">
 
@@ -93,15 +94,21 @@
 
                 <input type="hidden" name="anonim" value="0">
 
-                <div class="space-y-5">
+                <label class="flex items-start gap-3 border border-slate-200 rounded-xl px-4 py-3 cursor-pointer">
+                    <input type="checkbox" name="anonim" value="1" x-model="anon" class="mt-1">
+                    <span class="text-sm text-navy"><span class="font-semibold">Kirim sebagai anonim</span><br>
+                        <span class="text-xs text-slate-500">Identitas tidak disimpan. Catat nomor tiket Anda, karena tanggapan hanya dapat dilihat di halaman Cek Status.</span></span>
+                </label>
+
+                <div class="space-y-5" x-show="!anon">
                     <div>
                         <label class="block text-sm font-semibold text-navy mb-1.5">Nama Lengkap <span class="text-red-500">*</span></label>
-                        <input type="text" name="nama_pelapor" x-model="name" placeholder="Nama sesuai KTP" required maxlength="100"
+                        <input type="text" name="nama_pelapor" x-model="name" placeholder="Nama sesuai KTP" :required="!anon" :disabled="anon" maxlength="100"
                                class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-navy transition">
                     </div>
                     <div>
                         <label class="block text-sm font-semibold text-navy mb-1.5">Nomor WhatsApp <span class="text-red-500">*</span></label>
-                        <input type="text" name="no_wa_pelapor" x-model="phone" placeholder="08xxxxxxxxxx" required maxlength="20" inputmode="tel"
+                        <input type="text" name="no_wa_pelapor" x-model="phone" placeholder="08xxxxxxxxxx" :required="!anon" :disabled="anon" maxlength="20" inputmode="tel"
                                class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-navy transition">
                         <p class="mt-1.5 text-xs text-slate-400 flex items-start gap-1">
                             <span class="material-icons-outlined shrink-0" style="font-size: 16px;">info</span>
@@ -110,7 +117,7 @@
                     </div>
                     <div>
                         <label class="block text-sm font-semibold text-navy mb-1.5">Alamat <span class="text-red-500">*</span></label>
-                        <textarea name="alamat_pelapor" x-model="address" rows="2" required maxlength="255" placeholder="Alamat tempat tinggal Anda"
+                        <textarea name="alamat_pelapor" x-model="address" rows="2" :required="!anon" :disabled="anon" maxlength="255" placeholder="Alamat tempat tinggal Anda"
                                   class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-navy transition resize-none" ></textarea>
                     </div>
                 </div>
@@ -197,12 +204,12 @@
                 <div>
                     <div class="border-2 border-dashed border-slate-200 rounded-xl p-6 text-center">
                         <span class="material-icons-outlined text-slate-300 block mb-2 text-4xl">cloud_upload</span>
-                        <div class="text-sm text-slate-500">Foto atau dokumen bukti <span class="text-red-500 font-semibold">*</span></div>
-                        <div class="text-xs text-slate-400 mt-0.5">Wajib minimal 1 file. JPG/PNG/PDF, maks. 5 file, masing-masing maks. 5 MB.</div>
+                        <div class="text-sm text-slate-500">Foto atau dokumen bukti (opsional)</div>
+                        <div class="text-xs text-slate-400 mt-0.5">Boleh dikosongkan. JPG/PNG/PDF, maks. 5 file, masing-masing maks. 5 MB.</div>
                         <label class="mt-3 inline-block text-xs font-semibold text-emerald-700 border border-emerald-200 rounded-lg px-4 py-2 cursor-pointer hover:bg-emerald-50 transition"
                                x-show="files.length < maxFile">
                             <span x-text="files.length ? 'Tambah File' : 'Pilih File'">Pilih File</span>
-                            <input type="file" name="lampiran[]" x-ref="berkas" class="hidden" accept="image/*,.pdf" multiple required
+                            <input type="file" name="lampiran[]" x-ref="berkas" class="hidden" accept="image/*,.pdf" multiple
                                    @change="tambahFile($event)">
                         </label>
                         <div x-show="galatFile" x-text="galatFile" class="mt-2 text-xs text-red-500"></div>
@@ -226,7 +233,7 @@
                 {{-- Penilaian pelayanan --}}
                 <div>
                     <label class="block text-sm font-semibold text-navy mb-0.5">Penilaian Pelayanan <span class="text-red-500">*</span></label>
-                    <p class="text-xs text-slate-400 mb-2">Seberapa puas Anda dengan pelayanan RSUD H. Damanhuri Barabai?</p>
+                    <p class="text-xs text-slate-400 mb-2">Seberapa puas Anda dengan layanan yang Anda adukan ini?</p>
 
                     <input type="hidden" name="rating" :value="rating">
 
@@ -253,7 +260,7 @@
                     <div class="font-bold text-xs text-slate-400 uppercase tracking-wide mb-3">Ringkasan</div>
                     <div class="flex gap-2">
                         <span class="text-slate-400 w-20 shrink-0">Pelapor</span>
-                        <span class="font-medium text-navy" x-text="name || '-'"></span>
+                        <span class="font-medium text-navy" x-text="anon ? 'Anonim' : (name || '-')"></span>
                     </div>
                     <div class="flex gap-2">
                         <span class="text-slate-400 w-20 shrink-0">Judul</span>
@@ -276,7 +283,7 @@
                 <div class="flex gap-3">
                     <button type="button" @click="step = 2"
                             class="flex-1 border border-slate-200 text-slate-600 font-semibold py-3.5 rounded-xl hover:border-slate-300 transition">Kembali</button>
-                    <button type="submit" :disabled="!files.length || !rating"
+                    <button type="submit" :disabled="!rating"
                             class="flex-1 grad-btn text-white font-semibold py-3.5 rounded-xl shadow-md disabled:opacity-40 transition">
                         Kirim Pengaduan
                     </button>

@@ -10,17 +10,17 @@
 
 <div class="space-y-6">
     <div class="no-print">
-    <x-admin.judul judul="Rekap Media / Sarana" sub="Distribusi pengaduan berdasarkan saluran yang digunakan">
+    <x-admin.judul sejajar judul="Rekap Media / Sarana" sub="Distribusi pengaduan berdasarkan saluran yang digunakan">
         <x-admin.filter-periode
-                :tahun="$tahun" :bulan="$bulan" :tanggal="$tanggal" :unitId="$unitId"
-                :daftarTahun="$daftarTahun" :daftarUnit="$daftarUnit" />
+                :dari="$dari" :sampai="$sampai" :unitId="$unitId"
+                :daftarUnit="$daftarUnit" />
     </x-admin.judul>
     </div>
 
     {{-- Kartu per saluran --}}
     <div class="no-print grid grid-cols-2 lg:grid-cols-4 gap-3">
         @foreach ($semua as $r)
-            <button type="button" @click="{{ \App\Support\RekapUi::detail($r->nama, 'media', $r->kode, $tahun, $bulan, $tanggal, $unitId) }}"
+            <button type="button" @click="{{ \App\Support\RekapUi::detail($r->nama, 'media', $r->kode, $dari, $sampai, $unitId) }}"
                     class="bg-white rounded-xl border border-slate-100 shadow-sm px-4 py-3 text-left hover:border-navy hover:shadow-md transition-all group flex items-center gap-3">
                 <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style="background-color: {{ $r->warna }}20; color: {{ $r->warna }};">
                     <span class="material-icons-outlined" style="font-size: 20px;">{{ $r->ikon }}</span>
@@ -38,8 +38,8 @@
 
         {{-- Tabel --}}
         <div class="w-full">
-        <x-admin.kop-cetak judul="Rekap Media / Sarana" :tahun="$tahun" :bulan="$bulan" :tanggal="$tanggal" :unitId="$unitId" :daftarUnit="$daftarUnit" />
-        <div class="print-title no-print text-base font-bold text-navy">Rekap Media / Sarana — Tahun {{ $tahun }}</div>
+        <x-admin.kop-cetak judul="Rekap Media / Sarana" :dari="$dari" :sampai="$sampai" :unitId="$unitId" :daftarUnit="$daftarUnit" />
+        <div class="print-title no-print text-base font-bold text-navy">Rekap Media / Sarana — {{ $periode }}</div>
         <div class="rekap-tabel bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
             <div class="p-4 border-b border-slate-100 no-print">
                 <x-admin.export-bar :q="$q" :count="$baris->count()" :total="$semua->count()" placeholder="Cari saluran…" />
@@ -61,7 +61,7 @@
                                 <td class="py-3 px-4 font-bold tabular-nums text-navy">{{ $r->total }}</td>
                                 <td class="py-3 px-4 text-emerald-600 tabular-nums font-semibold">{{ $r->selesai }}</td>
                                 <td class="no-print py-3 px-4">
-                                    <button type="button" @click="{{ \App\Support\RekapUi::detail($r->nama, 'media', $r->kode, $tahun, $bulan, $tanggal, $unitId) }}"
+                                    <button type="button" @click="{{ \App\Support\RekapUi::detail($r->nama, 'media', $r->kode, $dari, $sampai, $unitId) }}"
                                             class="text-xs text-emerald-700 border border-emerald-200 rounded-lg px-2.5 py-1 hover:bg-emerald-50 transition font-semibold flex items-center gap-1">
                                         <span class="material-icons-outlined" style="font-size: 15px;">open_in_new</span>Detail
                                     </button>

@@ -12,7 +12,7 @@
 
     $formatWaktu = 'd M Y \\· H.i';
 
-    // Tahapan sesuai StatusAduan: Diproses -> Dikoordinasikan -> Selesai.
+    // Tahapan sesuai StatusAduan: Diterima -> Dikoordinasikan -> Selesai.
     // Waktu tiap tahap diambil dari kolom yang sudah ada di tabel aduan,
     // bukan dari riwayat_aduan, supaya nama petugas tidak ikut tampil ke publik.
     $langkah = [];
@@ -23,7 +23,7 @@
         $posisi = (int) array_search($aduan->status->value, $urutan, true);
 
         $langkah = [
-            ['label' => 'Diproses',        'waktu' => $aduan->dibuat_pada],
+            ['label' => 'Diterima',        'waktu' => $aduan->dibuat_pada],
             ['label' => 'Dikoordinasikan', 'waktu' => $aduan->diteruskan_pada],
             ['label' => 'Selesai',         'waktu' => $aduan->selesai_pada],
         ];

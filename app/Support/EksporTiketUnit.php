@@ -19,8 +19,8 @@ class EksporTiketUnit
     public static function header(string $jenis): array
     {
         return $jenis === 'riwayat'
-            ? ['No', 'No. Tiket', 'Ringkasan Aduan', 'Kategori', 'Grading', 'Tanggal Masuk', 'Tanggal Selesai']
-            : ['No', 'No. Tiket', 'Ringkasan Aduan', 'Kategori', 'Grading', 'Tanggal Masuk', 'Status'];
+            ? ['No', 'No. Tiket', 'Ringkasan Aduan', 'Kategori', 'Grading', 'Tanggal Masuk', 'Tanggal Selesai', 'Keterangan']
+            : ['No', 'No. Tiket', 'Ringkasan Aduan', 'Kategori', 'Grading', 'Tanggal Masuk', 'Status', 'Keterangan'];
     }
 
     /**
@@ -43,6 +43,7 @@ class EksporTiketUnit
                 $jenis === 'riwayat'
                     ? ($t->selesai_pada?->locale('id')->translatedFormat('d M Y') ?? '-')
                     : (StatusAduan::tryFrom(self::nilai($t->status))?->label() ?? ucfirst(self::nilai($t->status))),
+                $t->labelKetepatan(),
             ];
         }
     }

@@ -4,7 +4,8 @@ namespace App\Enums;
 
 /**
  * Status aduan (hanya 3):
- *  - Diproses        : aduan sudah masuk dan sedang ditangani admin (status awal)
+ *  - Diterima        : aduan sudah masuk, menunggu diperiksa dan diteruskan admin (status awal).
+ *                      Nilai di database tetap 'diproses' supaya data lama tidak perlu diubah.
  *  - Dikoordinasikan : aduan sudah diteruskan ke unit terkait
  *  - Selesai         : aduan sudah dijawab dan ditutup
  */
@@ -17,7 +18,7 @@ enum StatusAduan: string
     public function label(): string
     {
         return match ($this) {
-            self::Diproses        => 'Diproses',
+            self::Diproses        => 'Diterima',
             self::Dikoordinasikan => 'Dikoordinasikan',
             self::Selesai         => 'Selesai',
         };
@@ -32,7 +33,7 @@ enum StatusAduan: string
         };
     }
 
-    /** Tombol "Teruskan ke Unit" hanya muncul saat aduan masih Diproses. */
+    /** Tombol "Teruskan ke Unit" hanya muncul saat aduan masih berstatus Diterima. */
     public function bolehDiteruskan(): bool
     {
         return $this === self::Diproses;

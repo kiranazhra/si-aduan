@@ -59,15 +59,13 @@ class ComplaintController extends Controller
             'judul'            => 'required|string|max:150',
             'uraian'           => 'required|string',
             'rating'           => 'required|integer|between:1,5',
-            'lampiran'         => 'required|array|min:1|max:5',
+            'lampiran'         => 'nullable|array|max:5',
             'lampiran.*'       => 'file|mimes:jpg,jpeg,png,pdf|max:5120',
         ], [
             'alamat_pelapor.required' => 'Alamat wajib diisi.',
             'waktu_kejadian.required' => 'Waktu kejadian wajib diisi.',
             'rating.required'     => 'Silakan beri penilaian pelayanan (1 sampai 5 bintang).',
             'rating.between'      => 'Penilaian pelayanan harus 1 sampai 5 bintang.',
-            'lampiran.required'   => 'Foto atau dokumen bukti wajib diunggah (minimal 1 file).',
-            'lampiran.min'        => 'Foto atau dokumen bukti wajib diunggah (minimal 1 file).',
             'lampiran.max'        => 'Maksimal 5 file bukti.',
             'lampiran.*.mimes'    => 'Setiap bukti harus berupa file JPG, PNG, atau PDF.',
             'lampiran.*.max'      => 'Ukuran tiap file bukti maksimal 5 MB.',
@@ -100,7 +98,7 @@ class ComplaintController extends Controller
                     'status'           => 'diproses',
                 ]);
 
-                foreach ($request->file('lampiran') as $berkas) {
+                foreach ($request->file('lampiran', []) as $berkas) {
                     $mime   = $berkas->getMimeType() ?: 'application/octet-stream';
                     $ukuran = $berkas->getSize();
                     $tersimpan[] = $path = $berkas->store('lampiran-aduan', 'public');

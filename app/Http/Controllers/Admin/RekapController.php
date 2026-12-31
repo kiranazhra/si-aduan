@@ -8,6 +8,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Aduan;
 use App\Models\Kategori;
 use App\Models\Unit;
+use App\Support\KetepatanWaktu;
+use App\Support\PeriodeFilter;
 use App\Support\XlsxExport;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
@@ -16,9 +18,7 @@ use Illuminate\Http\Request;
 /**
  * Semua halaman Rekap & Laporan. Angka dihitung langsung dari tabel `aduan`.
  * Filter yang didukung di semua halaman:
- *   ?tahun=2026          (dasar, selalu ada)
- *   ?bulan=11            (opsional - gabung dengan tahun)
- *   ?tanggal=2026-11-15  (opsional - harian, PALING prioritas, menimpa bulan+tahun)
+ *   ?dari=2025-03-01&sampai=2026-11-15  (rentang tanggal; bawaan: 1 Januari - 31 Desember tahun berjalan)
  *   ?unit_id=5           (opsional - kunci ke satu unit/poli; kosong = semua unit)
  *   ?q=kata              (pencarian)
  *   ?export=csv          (unduh Excel .xlsx; nilai "csv" dipertahankan agar tautan lama tetap jalan)
@@ -54,24 +54,19 @@ class RekapController extends Controller
     {
         $u = $this->umum($request);
         $q = $this->kataCari($request);
-        $dasar = fn () => $this->dasar($u['tahun'], $u['bulan'], $u['tanggal'], $u['unitId']);
+        $dasar = fn () => $this->dasar($u['dari'], $u['sampai'], $u['unitId']);
 
         $perStatus = $dasar()
             ->selectRaw('status, COUNT(*) AS jumlah')->groupBy('status')->pluck('jumlah', 'status');
 
-        $perBulanDb = $dasar()
-            ->selectRaw('MONTH(dibuat_pada) AS bulan, COUNT(*) AS jumlah')->groupBy('bulan')->pluck('jumlah', 'bulan');
-        $perBulan = [];
-        for ($b = 1; $b <= 12; $b++) {
-            $perBulan[] = (int) ($perBulanDb[$b] ?? 0);
-        }
+        [$grafikJudul, $grafik] = $this->grafikWaktu($dasar(), $u['dari'], $u['sampai']);
 
         $tabel = $dasar()->with(['kategori', 'lokasi', 'unit'])
             ->when($q !== '', fn (Builder $x) => $this->cariTiket($x, $q))
             ->latest('dibuat_pada')->latest('id');
 
         if ($this->ekspor($request)) {
-            return $this->csvTiket("rekap-data-aduan-{$u['tahun']}.xlsx", $tabel, $u, 'Rekap Data Aduan');
+            return $this->csvTiket("rekap-data-aduan-{$u['dari']}-sd-{$u['sampai']}.xlsx", $tabel, $u, 'Rekap Data Aduan');
         }
 
         return view('admin.rekap.data', $u + [
@@ -82,10 +77,46 @@ class RekapController extends Controller
                 'dikoordinasikan' => (int) ($perStatus['dikoordinasikan'] ?? 0),
                 'selesai'         => (int) ($perStatus['selesai'] ?? 0),
             ],
-            'perBulan'  => $perBulan,
+            'grafikJudul' => $grafikJudul,
+            'grafik'      => $grafik,
             'tiket'     => (clone $tabel)->paginate(15)->withQueryString(),
             'jumlahSemua' => (int) $perStatus->sum(),
         ]);
+    }
+
+    /**
+     * Data grafik batang: per bulan, atau per tahun bila rentangnya lebih dari 24 bulan.
+     *
+     * @return array{0: string, 1: array<int, array{label: string, nilai: int}>}
+     */
+    private function grafikWaktu(Builder $query, string $dari, string $sampai): array
+    {
+        [$awal, $akhir] = $this->periode($dari, $sampai);
+        $awal->startOfMonth();
+
+        $perTahun = ($akhir->year - $awal->year) * 12 + $akhir->month - $awal->month >= 24;
+        $bedaTahun = $awal->year !== $akhir->year;
+
+        $db = $query->selectRaw('YEAR(dibuat_pada) AS t, MONTH(dibuat_pada) AS b, COUNT(*) AS jumlah')
+            ->groupBy('t', 'b')->get()
+            ->groupBy(fn ($r) => $perTahun ? (string) $r->t : $r->t . '-' . (int) $r->b)
+            ->map(fn ($g) => (int) $g->sum('jumlah'));
+
+        $data = [];
+        if ($perTahun) {
+            for ($t = $awal->year; $t <= $akhir->year; $t++) {
+                $data[] = ['label' => (string) $t, 'nilai' => $db[(string) $t] ?? 0];
+            }
+        } else {
+            for ($c = $awal->copy(); $c <= $akhir; $c->addMonthNoOverflow()) {
+                $data[] = [
+                    'label' => mb_substr(PeriodeFilter::BULAN[$c->month], 0, 3) . ($bedaTahun ? ' ' . $c->format('y') : ''),
+                    'nilai' => $db[$c->year . '-' . $c->month] ?? 0,
+                ];
+            }
+        }
+
+        return [$perTahun ? 'Aduan per Tahun' : 'Aduan per Bulan', $data];
     }
 
     public function kategori(Request $request)
@@ -96,12 +127,12 @@ class RekapController extends Controller
 
         // Halaman ini dikelompokkan per kategori, jadi filternya kategori (bukan unit).
         // $totalAduan tetap dihitung dari SEMUA kategori supaya kolom % Total tidak berubah saat memilih satu kategori.
-        $totalAduan = $this->dasar($u['tahun'], $u['bulan'], $u['tanggal'])->count();
+        $totalAduan = $this->dasar($u['dari'], $u['sampai'])->count();
         $baris = $this->hitungPerGrup(Kategori::query(), $u, $q, $totalAduan, 'aduan', $kategoriId);
 
         if ($this->ekspor($request)) {
-            return XlsxExport::unduh("rekap-kategori-{$u['tahun']}.xlsx",
-                ['Kategori', 'Total', 'Diproses', 'Dikoordinasikan', 'Selesai', '% Total'],
+            return XlsxExport::unduh("rekap-kategori-{$u['dari']}-sd-{$u['sampai']}.xlsx",
+                ['Kategori', 'Total', 'Diterima', 'Dikoordinasikan', 'Selesai', '% Total'],
                 $baris->map(fn ($r) => [$r->nama, $r->total, $r->diproses, $r->dikoordinasikan, $r->selesai, $r->pct . '%']), $this->kop('Rekap Kategori Aduan', $u));
         }
 
@@ -121,14 +152,14 @@ class RekapController extends Controller
         $u = $this->umum($request);
         $q = $this->kataCari($request);
 
-        $totalAduan = $this->dasar($u['tahun'], $u['bulan'], $u['tanggal'], $u['unitId'])->count();
+        $totalAduan = $this->dasar($u['dari'], $u['sampai'], $u['unitId'])->count();
         // Lokasi kejadian sekarang dari tabel unit (98 unit/poli), lewat relasi aduanLokasi
         // (aduan.lokasi_id), beda dari relasi aduan() yang dipakai untuk unit penanganan.
         $baris = $this->hitungPerGrup(Unit::query(), $u, $q, $totalAduan, 'aduanLokasi');
 
         if ($this->ekspor($request)) {
-            return XlsxExport::unduh("rekap-lokasi-{$u['tahun']}.xlsx",
-                ['Lokasi', 'Total', 'Diproses', 'Dikoordinasikan', 'Selesai', '% Total'],
+            return XlsxExport::unduh("rekap-lokasi-{$u['dari']}-sd-{$u['sampai']}.xlsx",
+                ['Lokasi', 'Total', 'Diterima', 'Dikoordinasikan', 'Selesai', '% Total'],
                 $baris->map(fn ($r) => [$r->nama, $r->total, $r->diproses, $r->dikoordinasikan, $r->selesai, $r->pct . '%']), $this->kop('Rekap Lokasi / Ruangan', $u));
         }
 
@@ -141,7 +172,7 @@ class RekapController extends Controller
             'jumlahLokasi'    => Unit::count(),
             'namaTertinggi'   => ($tertinggi && $tertinggi->total > 0) ? $tertinggi->nama : null,
             'jumlahTertinggi' => (int) ($tertinggi->total ?? 0),
-            'belumSelesai'    => $this->dasar($u['tahun'], $u['bulan'], $u['tanggal'], $u['unitId'])
+            'belumSelesai'    => $this->dasar($u['dari'], $u['sampai'], $u['unitId'])
                 ->where('status', '!=', 'selesai')->count(),
         ]);
     }
@@ -151,7 +182,7 @@ class RekapController extends Controller
         $u = $this->umum($request);
         $q = $this->kataCari($request);
 
-        $db = $this->dasar($u['tahun'], $u['bulan'], $u['tanggal'], $u['unitId'])
+        $db = $this->dasar($u['dari'], $u['sampai'], $u['unitId'])
             ->selectRaw("media, COUNT(*) AS total, SUM(status = 'selesai') AS selesai")
             ->groupBy('media')->get()->keyBy('media');
 
@@ -176,7 +207,7 @@ class RekapController extends Controller
             : $semua->filter(fn ($r) => str_contains(mb_strtolower($r->nama), mb_strtolower($q)))->values();
 
         if ($this->ekspor($request)) {
-            return XlsxExport::unduh("rekap-media-{$u['tahun']}.xlsx",
+            return XlsxExport::unduh("rekap-media-{$u['dari']}-sd-{$u['sampai']}.xlsx",
                 ['Saluran', 'Total', 'Selesai', '% Total'],
                 $baris->map(fn ($r) => [$r->nama, $r->total, $r->selesai, $r->pct . '%']), $this->kop('Rekap Media / Sarana', $u));
         }
@@ -199,7 +230,7 @@ class RekapController extends Controller
         $u = $this->umum($request);
         $q = $this->kataCari($request);
 
-        $sebaranDb = $this->dasar($u['tahun'], $u['bulan'], $u['tanggal'], $u['unitId'])
+        $sebaranDb = $this->dasar($u['dari'], $u['sampai'], $u['unitId'])
             ->whereNotNull('rating')
             ->selectRaw('rating, COUNT(*) AS jumlah')->groupBy('rating')->pluck('jumlah', 'rating');
 
@@ -220,13 +251,13 @@ class RekapController extends Controller
         $puas = (int) ($sebaranDb[5] ?? 0) + (int) ($sebaranDb[4] ?? 0);
         $persenPuas = $totalUlasan ? (int) round($puas / $totalUlasan * 100) : 0;
 
-        $semua = $this->hitungRatingUnit($u['tahun'], $u['bulan'], $u['tanggal']);
+        $semua = $this->hitungRatingUnit($u['dari'], $u['sampai']);
         $baris = $q === ''
             ? $semua
             : $semua->filter(fn ($r) => str_contains(mb_strtolower($r->nama), mb_strtolower($q)))->values();
 
         if ($this->ekspor($request)) {
-            return XlsxExport::unduh("rekap-rating-unit-{$u['tahun']}.xlsx",
+            return XlsxExport::unduh("rekap-rating-unit-{$u['dari']}-sd-{$u['sampai']}.xlsx",
                 ['Unit', 'Jumlah Ulasan', 'Rata-rata (dari 5)', 'Sangat Puas (5)', 'Puas (4)', 'Cukup Puas (3)', 'Kurang Puas (2)', 'Tidak Puas (1)'],
                 $baris->map(fn ($r) => [$r->nama, $r->total, $r->rata, $r->per[5], $r->per[4], $r->per[3], $r->per[2], $r->per[1]]), $this->kop('Rekap Rating Pelayanan per Unit', $u));
         }
@@ -239,7 +270,7 @@ class RekapController extends Controller
             'totalUlasan' => $totalUlasan,
             'rata'        => $rata,
             'persenPuas'  => $persenPuas,
-            'totalAduan'  => $this->dasar($u['tahun'], $u['bulan'], $u['tanggal'], $u['unitId'])->count(),
+            'totalAduan'  => $this->dasar($u['dari'], $u['sampai'], $u['unitId'])->count(),
         ]);
     }
 
@@ -248,15 +279,15 @@ class RekapController extends Controller
         $u = $this->umum($request);
         $q = $this->kataCari($request);
 
-        $semua = $this->hitungGradingUnit($u['tahun'], $u['bulan'], $u['tanggal'], $u['unitId']);
+        $semua = $this->hitungGradingUnit($u['dari'], $u['sampai'], $u['unitId']);
         $baris = $q === ''
             ? $semua
             : $semua->filter(fn ($r) => str_contains(mb_strtolower($r->nama), mb_strtolower($q)))->values();
 
         if ($this->ekspor($request)) {
-            return XlsxExport::unduh("rekap-grading-unit-{$u['tahun']}.xlsx",
-                ['Unit', 'Total Aduan', 'Merah (1x24 Jam)', 'Kuning (3 Hari Kerja)', 'Hijau (7 Hari Kerja)', 'Belum Digrading'],
-                $baris->map(fn ($r) => [$r->nama, $r->total, $r->merah, $r->kuning, $r->hijau, $r->kosong]), $this->kop('Rekap Grading Unit', $u));
+            return XlsxExport::unduh("rekap-grading-unit-{$u['dari']}-sd-{$u['sampai']}.xlsx",
+                ['Unit', 'Total Aduan', 'Merah (1x24 Jam)', 'Kuning (3 Hari Kerja)', 'Hijau (7 Hari Kerja)', 'Belum Digrading', 'Tepat Waktu', 'Terlambat', '% Tepat Waktu'],
+                $baris->map(fn ($r) => [$r->nama, $r->total, $r->merah, $r->kuning, $r->hijau, $r->kosong, $r->tepat, $r->terlambat, $r->persen === null ? '-' : $r->persen . '%']), $this->kop('Rekap Grading Unit', $u));
         }
 
         return view('admin.rekap.grading', $u + [
@@ -276,7 +307,7 @@ class RekapController extends Controller
     {
         $u = $this->umum($request);
         $q = $this->kataCari($request);
-        $dasar = fn () => $this->dasar($u['tahun'], $u['bulan'], $u['tanggal'], $u['unitId']);
+        $dasar = fn () => $this->dasar($u['dari'], $u['sampai'], $u['unitId']);
 
         $perStatus = $dasar()
             ->selectRaw('status, COUNT(*) AS jumlah')->groupBy('status')->pluck('jumlah', 'status');
@@ -285,11 +316,24 @@ class RekapController extends Controller
             ->when($q !== '', fn (Builder $x) => $this->cariTiket($x, $q))
             ->latest('dibuat_pada')->latest('id');
 
+        // Halaman awal berisi card; tiap card membuka halaman tabelnya sendiri.
+        $bagian = in_array($request->query('bagian'), ['semua', 'ketepatan'], true) ? $request->query('bagian') : null; // null = halaman pilihan card
+
+        if ($bagian === 'ketepatan' && $this->ekspor($request)) {
+            return XlsxExport::unduh("ketepatan-waktu-{$u['dari']}-sd-{$u['sampai']}.xlsx",
+                ['Unit', 'Total', 'Tepat Waktu', 'Terlambat', 'Dalam Batas', 'Belum Digrading', '% Tepat Waktu'],
+                KetepatanWaktu::perUnit($tabel->get())->map(fn ($r) => [$r->nama, $r->total, $r->tepat, $r->terlambat, $r->berjalan, $r->belum, $r->persen === null ? '-' : $r->persen . '%']),
+                $this->kop('Ketepatan Waktu Penanganan Aduan', $u));
+        }
+
         if ($this->ekspor($request)) {
-            return $this->csvTiket("rekap-kesimpulan-{$u['tahun']}.xlsx", $tabel, $u, 'Kesimpulan', true);
+            return $this->csvTiket("rekap-kesimpulan-{$u['dari']}-sd-{$u['sampai']}.xlsx", $tabel, $u, 'Kesimpulan', true);
         }
 
         return view('admin.rekap.kesimpulan', $u + [
+            'bagian'    => $bagian,
+            'semuaAduan' => (clone $tabel)->get(),
+            'waktu'     => KetepatanWaktu::jumlah($dasar()->get()),
             'q'         => $q,
             'total'     => (int) $perStatus->sum(),
             'perStatus' => [
@@ -298,6 +342,7 @@ class RekapController extends Controller
                 'selesai'         => (int) ($perStatus['selesai'] ?? 0),
             ],
             'tiket'     => (clone $tabel)->paginate(15)->withQueryString(),
+            'semuaAduan' => (clone $tabel)->get(),
         ]);
     }
 
@@ -325,20 +370,22 @@ class RekapController extends Controller
     /** Isi jendela "Detail" (daftar tiket) — dimuat lewat fetch dari halaman rekap. */
     public function detail(Request $request)
     {
-        $tahun   = $this->tahun($request);
-        $bulan   = $this->bulan($request);
-        $tanggal = $this->tanggal($request);
+        [$dari, $sampai] = $this->rentang($request);
         $unitId  = $this->unitId($request);
         $by      = (string) $request->query('by', 'semua');
         $nilai   = (string) $request->query('nilai', '');
 
-        $q = $this->dasar($tahun, $bulan, $tanggal, $unitId)->with('kategori');
+        $q = $this->dasar($dari, $sampai, $unitId)->with('kategori');
 
         switch ($by) {
             case 'semua':
                 break;
             case 'belum':
                 $q->where('status', '!=', 'selesai');
+                break;
+            case 'waktu':
+                abort_unless(in_array($nilai, ['tepat', 'terlambat'], true), 404);
+                KetepatanWaktu::saring($q, $nilai);
                 break;
             case 'status':
                 abort_unless(in_array($nilai, self::STATUS, true), 404);
@@ -355,7 +402,8 @@ class RekapController extends Controller
                 $q->where('media', $nilai);
                 break;
             case 'unit':
-                $q->where('unit_id', (int) $nilai);
+                // nilai 0 = aduan yang belum diteruskan ke unit
+                $nilai === '0' ? $q->whereNull('unit_id') : $q->where('unit_id', (int) $nilai);
                 break;
             case 'rating':
                 abort_unless(in_array((int) $nilai, [1, 2, 3, 4, 5], true), 404);
@@ -387,37 +435,33 @@ class RekapController extends Controller
     //  Bantuan - filter tahun / bulan / tanggal / unit
     // ─────────────────────────────────────────────────────────
 
-    private function tahun(Request $request): int
+    /**
+     * Rentang tanggal aktif (Y-m-d). Bawaan: tahun berjalan penuh.
+     * Hanya "dari" diisi = sampai hari ini; hanya "sampai" diisi = dari 1 Januari tahun itu;
+     * urutan terbalik ditukar otomatis.
+     *
+     * @return array{0: string, 1: string}
+     */
+    private function rentang(Request $request): array
     {
-        $t = (int) $request->query('tahun', now()->year);
+        $baca = function (string $nama) use ($request): ?string {
+            $t = (string) $request->query($nama, '');
 
-        return ($t >= 2000 && $t <= 2100) ? $t : now()->year;
-    }
+            return preg_match('/^(20\d{2})-(\d{2})-(\d{2})$/', $t, $m) && checkdate((int) $m[2], (int) $m[3], (int) $m[1])
+                ? $t : null;
+        };
 
-    /** Bulan aktif (1-12) atau null jika tidak difilter per bulan. */
-    private function bulan(Request $request): ?int
-    {
-        $b = $request->query('bulan');
-        if ($b === null || $b === '') {
-            return null;
+        $dari   = $baca('dari');
+        $sampai = $baca('sampai');
+
+        if ($dari === null && $sampai === null) {
+            return [now()->startOfYear()->format('Y-m-d'), now()->endOfYear()->format('Y-m-d')];
         }
-        $b = (int) $b;
 
-        return ($b >= 1 && $b <= 12) ? $b : null;
-    }
+        $sampai ??= max($dari, now()->format('Y-m-d'));
+        $dari ??= substr($sampai, 0, 4) . '-01-01';
 
-    /** Tanggal spesifik (Y-m-d) atau null. Kalau diisi, ini yang paling prioritas. */
-    private function tanggal(Request $request): ?string
-    {
-        $t = $request->query('tanggal');
-        if (! $t) {
-            return null;
-        }
-        try {
-            return Carbon::createFromFormat('Y-m-d', $t)->format('Y-m-d');
-        } catch (\Exception $e) {
-            return null;
-        }
+        return $dari <= $sampai ? [$dari, $sampai] : [$sampai, $dari];
     }
 
     /** Unit/Poli aktif (id) atau null jika "Semua Unit". */
@@ -435,54 +479,34 @@ class RekapController extends Controller
         return $k !== null && $k !== '' ? (int) $k : null;
     }
 
-    /**
-     * Rentang tanggal final, dengan prioritas:
-     * tanggal (harian) > bulan+tahun > tahun penuh.
-     * @return array{0: Carbon, 1: Carbon}
-     */
-    private function periode(int $tahun, ?int $bulan = null, ?string $tanggal = null): array
+    /** @return array{0: Carbon, 1: Carbon} */
+    private function periode(string $dari, string $sampai): array
     {
-        if ($tanggal !== null) {
-            $awal = Carbon::createFromFormat('Y-m-d', $tanggal)->startOfDay();
-
-            return [$awal, $awal->copy()->endOfDay()];
-        }
-
-        if ($bulan !== null) {
-            $awal = Carbon::create($tahun, $bulan, 1, 0, 0, 0);
-
-            return [$awal, $awal->copy()->endOfMonth()];
-        }
-
-        $awal = Carbon::create($tahun, 1, 1, 0, 0, 0);
-
-        return [$awal, $awal->copy()->endOfYear()];
+        return [Carbon::parse($dari)->startOfDay(), Carbon::parse($sampai)->endOfDay()];
     }
 
     /** Query dasar dengan SEMUA filter (periode + unit) sudah diterapkan. */
-    private function dasar(int $tahun, ?int $bulan = null, ?string $tanggal = null, ?int $unitId = null): Builder
+    private function dasar(string $dari, string $sampai, ?int $unitId = null): Builder
     {
         return Aduan::query()
-            ->whereBetween('dibuat_pada', $this->periode($tahun, $bulan, $tanggal))
+            ->whereBetween('dibuat_pada', $this->periode($dari, $sampai))
             ->when($unitId !== null, fn (Builder $q) => $q->where('unit_id', $unitId));
     }
 
     /**
-     * @return array{tahun:int, bulan:?int, tanggal:?string, unitId:?int,
-     *               daftarTahun:array<int,int>, daftarUnit:\Illuminate\Support\Collection}
+     * @return array{dari:string, sampai:string, periode:string, unitId:?int,
+     *               daftarUnit:\Illuminate\Support\Collection}
      */
     private function umum(Request $request): array
     {
-        $ada = Aduan::query()->selectRaw('DISTINCT YEAR(dibuat_pada) AS t')->pluck('t')
-            ->push(now()->year)->map(fn ($t) => (int) $t)->unique()->sortDesc()->values()->all();
+        [$dari, $sampai] = $this->rentang($request);
 
         return [
-            'tahun'       => $this->tahun($request),
-            'bulan'       => $this->bulan($request),
-            'tanggal'     => $this->tanggal($request),
-            'unitId'      => $this->unitId($request),
-            'daftarTahun' => $ada,
-            'daftarUnit'  => Unit::orderBy('nama')->get(['id', 'nama']),
+            'dari'       => $dari,
+            'sampai'     => $sampai,
+            'periode'    => PeriodeFilter::labelRentang($dari, $sampai),
+            'unitId'     => $this->unitId($request),
+            'daftarUnit' => Unit::orderBy('nama')->get(['id', 'nama']),
         ];
     }
 
@@ -495,14 +519,6 @@ class RekapController extends Controller
      */
     private function kop(string $judul, array $u): array
     {
-        if (! empty($u['tanggal'])) {
-            $periode = Carbon::parse($u['tanggal'])->locale('id')->translatedFormat('d F Y');
-        } elseif (! empty($u['bulan'])) {
-            $periode = Carbon::createFromDate((int) $u['tahun'], (int) $u['bulan'], 1)->locale('id')->translatedFormat('F Y');
-        } else {
-            $periode = 'Tahun ' . $u['tahun'];
-        }
-
         $unit = 'Semua Unit';
         if (! empty($u['unitId'])) {
             $unit = collect($u['daftarUnit'])->firstWhere('id', (int) $u['unitId'])->nama ?? $unit;
@@ -513,7 +529,7 @@ class RekapController extends Controller
 
         return [
             'judul'      => $judul,
-            'keterangan' => "Periode: {$periode} · Unit: {$unit} · Dicetak: " . $sekarang->translatedFormat('j F Y, H.i') . ' oleh ' . $oleh,
+            'keterangan' => "Periode: {$u['periode']} · Unit: {$unit} · Dicetak: " . $sekarang->translatedFormat('j F Y, H.i') . ' oleh ' . $oleh,
             'oleh'       => $oleh,
             'tanggal'    => $sekarang->translatedFormat('j F Y'),
         ];
@@ -545,7 +561,7 @@ class RekapController extends Controller
      */
     private function hitungPerGrup(Builder $master, array $u, string $q, int $totalAduan, string $relasi = 'aduan', ?int $filterId = null)
     {
-        $p = $this->periode($u['tahun'], $u['bulan'], $u['tanggal']);
+        $p = $this->periode($u['dari'], $u['sampai']);
         $unitId = $u['unitId'];
 
         return $master
@@ -567,11 +583,11 @@ class RekapController extends Controller
      * Jumlah aduan per grading (Merah/Kuning/Hijau) di tiap unit.
      * Grading berasal dari kolom `prioritas`, yang diisi Admin saat meneruskan tiket ke unit.
      */
-    private function hitungGradingUnit(int $tahun, ?int $bulan = null, ?string $tanggal = null, ?int $unitId = null)
+    private function hitungGradingUnit(string $dari, string $sampai, ?int $unitId = null)
     {
-        $p = $this->periode($tahun, $bulan, $tanggal);
+        $p = $this->periode($dari, $sampai);
 
-        $data = Aduan::query()->whereBetween('dibuat_pada', $p)->whereNotNull('unit_id')
+        $data = Aduan::query()->whereBetween('dibuat_pada', $p)
             ->when($unitId, fn ($q) => $q->where('unit_id', $unitId))
             ->selectRaw("unit_id, COUNT(*) AS total, "
                 . "SUM(prioritas = '" . PrioritasAduan::Tinggi->value . "') AS merah, "
@@ -580,11 +596,18 @@ class RekapController extends Controller
                 . "SUM(prioritas IS NULL) AS kosong")
             ->groupBy('unit_id')->get();
 
-        $nama = Unit::whereIn('id', $data->pluck('unit_id'))->pluck('nama', 'id');
+        $nama = Unit::whereIn('id', $data->pluck('unit_id')->filter())->pluck('nama', 'id');
+
+        $waktu = $this->dasar($dari, $sampai, $unitId)->get()
+            ->groupBy(fn (Aduan $a) => (int) $a->unit_id)
+            ->map(fn ($grup) => KetepatanWaktu::jumlah($grup));
 
         return $data->map(fn ($d) => (object) [
-            'unit_id' => $d->unit_id,
-            'nama'    => $nama[$d->unit_id] ?? 'Unit #' . $d->unit_id,
+            'unit_id' => (int) $d->unit_id,
+            'nama'    => $d->unit_id ? ($nama[$d->unit_id] ?? 'Unit #' . $d->unit_id) : 'Belum diteruskan ke unit',
+            'tepat'     => $waktu[(int) $d->unit_id]['tepat'] ?? 0,
+            'terlambat' => $waktu[(int) $d->unit_id]['terlambat'] ?? 0,
+            'persen'    => KetepatanWaktu::persen($waktu[(int) $d->unit_id]),
             'total'   => (int) $d->total,
             'merah'   => (int) $d->merah,
             'kuning'  => (int) $d->kuning,
@@ -594,10 +617,10 @@ class RekapController extends Controller
     }
 
     /** Rata-rata dan sebaran bintang per unit. Aduan yang belum diteruskan ke unit ditampilkan sebagai satu baris terpisah. */
-    private function hitungRatingUnit(int $tahun, ?int $bulan = null, ?string $tanggal = null)
+    private function hitungRatingUnit(string $dari, string $sampai)
     {
         $data = Aduan::query()
-            ->whereBetween('dibuat_pada', $this->periode($tahun, $bulan, $tanggal))
+            ->whereBetween('dibuat_pada', $this->periode($dari, $sampai))
             ->whereNotNull('rating')
             ->selectRaw('unit_id, COUNT(*) AS total, AVG(rating) AS rata, '
                 . 'SUM(rating = 5) AS r5, SUM(rating = 4) AS r4, SUM(rating = 3) AS r3, SUM(rating = 2) AS r2, SUM(rating = 1) AS r1')
@@ -616,12 +639,12 @@ class RekapController extends Controller
 
     private function csvTiket(string $namaFile, Builder $tabel, array $u, string $judul, bool $denganWaktu = false)
     {
-        $header = ['No. Tiket', 'Pelapor', 'Tanggal', 'Judul', 'Kategori', 'Lokasi', 'Unit', 'Status', 'Grading'];
+        $header = ['No. Tiket', 'Pelapor', 'Tanggal', 'Judul', 'Kategori', 'Lokasi', 'Unit', 'Status', 'Grading', 'Batas Waktu', 'Keterangan'];
         if ($denganWaktu) {
             $header[] = 'Waktu Selesai (hari)';
         }
 
-        $baris = $tabel->lazy()->map(function (Aduan $a) use ($denganWaktu) {
+        $isi = function (Aduan $a) use ($denganWaktu) {
             $r = [
                 $a->nomor_tiket,
                 $a->anonim ? 'Anonim' : $a->nama_pelapor,
@@ -630,15 +653,20 @@ class RekapController extends Controller
                 $a->kategori->nama ?? '-',
                 $a->lokasi->nama ?? '-',
                 $a->unit->nama ?? '-',
-                $a->status instanceof \App\Enums\StatusAduan ? $a->status->label() : ucfirst((string) $a->status),
-                $a->prioritas instanceof \App\Enums\PrioritasAduan ? $a->prioritas->label() : 'Belum digrading',
+                $a->status->label(),
+                $a->prioritas?->label() ?? 'Belum digrading',
+                $a->labelBatasWaktu(),
+                $a->labelKetepatan(),
             ];
             if ($denganWaktu) {
                 $r[] = $a->lamaPenyelesaianHari() ?? '-';
             }
 
             return $r;
-        });
+        };
+
+        $semua = $tabel->get();
+        $baris = $semua->map($isi)->all();
 
         return XlsxExport::unduh($namaFile, $header, $baris, $this->kop($judul, $u));
     }

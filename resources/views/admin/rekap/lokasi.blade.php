@@ -16,10 +16,10 @@
 
 <div class="space-y-6">
     <div class="no-print">
-    <x-admin.judul judul="Rekap Lokasi / Ruangan" sub="Distribusi pengaduan berdasarkan lokasi kejadian">
+    <x-admin.judul sejajar judul="Rekap Lokasi / Ruangan" sub="Distribusi pengaduan berdasarkan lokasi kejadian">
         <x-admin.filter-periode
-                :tahun="$tahun" :bulan="$bulan" :tanggal="$tanggal" :unitId="$unitId"
-                :daftarTahun="$daftarTahun" :daftarUnit="$daftarUnit" />
+                :dari="$dari" :sampai="$sampai" :unitId="$unitId"
+                :daftarUnit="$daftarUnit" />
     </x-admin.judul>
     </div>
 
@@ -29,8 +29,8 @@
         @endforeach
     </div>
 
-    <x-admin.kop-cetak judul="Rekap Lokasi / Ruangan" :tahun="$tahun" :bulan="$bulan" :tanggal="$tanggal" :unitId="$unitId" :daftarUnit="$daftarUnit" />
-    <div class="print-title no-print text-base font-bold text-navy">Rekap Lokasi / Ruangan — Tahun {{ $tahun }}</div>
+    <x-admin.kop-cetak judul="Rekap Lokasi / Ruangan" :dari="$dari" :sampai="$sampai" :unitId="$unitId" :daftarUnit="$daftarUnit" />
+    <div class="print-title no-print text-base font-bold text-navy">Rekap Lokasi / Ruangan — {{ $periode }}</div>
     <div class="rekap-tabel bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
         <div class="p-4 border-b border-slate-100 no-print">
             <x-admin.export-bar :q="$q" :count="$baris->count()" :total="$jumlahLokasi" placeholder="Cari lokasi atau ruangan…" />
@@ -39,7 +39,7 @@
             <table class="w-full text-sm">
                 <thead class="bg-slate-50 border-b border-slate-100">
                     <tr>
-                        @foreach (['Lokasi / Ruangan', 'Total', 'Diproses', 'Dikoordinasikan', 'Selesai'] as $h)
+                        @foreach (['Lokasi / Ruangan', 'Total', 'Diterima', 'Dikoordinasikan', 'Selesai'] as $h)
                             <th class="text-left py-3 px-4 text-xs font-bold text-slate-400 whitespace-nowrap">{{ $h }}</th>
                         @endforeach
                         <th class="no-print text-left py-3 px-4 text-xs font-bold text-slate-400 whitespace-nowrap"></th>
@@ -62,7 +62,7 @@
                             <td class="py-3 px-4 text-blue-600 tabular-nums font-semibold">{{ $r->dikoordinasikan }}</td>
                             <td class="py-3 px-4 text-emerald-600 tabular-nums font-semibold">{{ $r->selesai }}</td>
                             <td class="no-print py-3 px-4">
-                                <button type="button" @click="{{ \App\Support\RekapUi::detail($r->nama, 'lokasi', $r->id, $tahun, $bulan, $tanggal, $unitId) }}"
+                                <button type="button" @click="{{ \App\Support\RekapUi::detail($r->nama, 'lokasi', $r->id, $dari, $sampai, $unitId) }}"
                                         class="text-xs text-emerald-700 border border-emerald-200 rounded-lg px-2.5 py-1 hover:bg-emerald-50 transition font-semibold flex items-center gap-1 whitespace-nowrap">
                                     <span class="material-icons-outlined" style="font-size: 15px;">open_in_new</span>Detail
                                 </button>

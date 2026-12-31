@@ -7,13 +7,13 @@
     $kartu = [
         ['label' => 'Total Pengaduan', 'nilai' => $total,           'ikon' => 'inbox',        'warna' => 'bg-blue-50 text-blue-600'],
         ['label' => 'Selesai',         'nilai' => $selesai,         'ikon' => 'check_circle', 'warna' => 'bg-emerald-50 text-emerald-600'],
-        ['label' => 'Diproses',        'nilai' => $diproses,        'ikon' => 'autorenew',    'warna' => 'bg-amber-50 text-amber-600'],
+        ['label' => 'Diterima',        'nilai' => $diproses,        'ikon' => 'autorenew',    'warna' => 'bg-amber-50 text-amber-600'],
         ['label' => 'Dikoordinasikan', 'nilai' => $dikoordinasikan, 'ikon' => 'swap_horiz',   'warna' => 'bg-blue-50 text-blue-600'],
     ];
 
     $irisan = [
         ['name' => 'Selesai',         'value' => $selesai,         'color' => '#059669'],
-        ['name' => 'Diproses',        'value' => $diproses,        'color' => '#f59e0b'],
+        ['name' => 'Diterima',        'value' => $diproses,        'color' => '#f59e0b'],
         ['name' => 'Dikoordinasikan', 'value' => $dikoordinasikan, 'color' => '#3b82f6'],
     ];
 @endphp

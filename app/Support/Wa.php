@@ -75,7 +75,7 @@ class Wa
         $nama = $aduan->anonim || ! $aduan->nama_pelapor ? 'Pelapor' : $aduan->nama_pelapor;
 
         return "Yth. Bpk/Ibu {$nama},\n\n"
-            . "Aduan Anda telah kami tanggapi di aplikasi SI ADUAN.\n\n"
+            . "Aduan Anda telah kami tanggapi di aplikasi SI-ADUAN.\n\n"
             . "Nomor tiket: {$aduan->nomor_tiket}\n\n"
             . "Terima kasih telah menyampaikan aduan Anda ke RSUD H. Damanhuri Barabai.\n\n"
             . "Hormat kami,\nTim Humas RSUD H. Damanhuri Barabai";

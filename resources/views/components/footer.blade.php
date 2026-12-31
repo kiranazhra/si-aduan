@@ -49,7 +49,7 @@
             <div class="text-xs text-slate-500 space-y-2 md:px-2">
                 <div class="flex items-start gap-1.5">
                     <span class="material-icons-outlined text-slate-400 text-sm shrink-0">location_on</span>
-                    Jl. Murakata No.4, Barabai, Kab. Hulu Sungai Tengah, Kalsel
+                    Jl. Murakata No. 04 Barabai - Kalimantan Selatan
                 </div>
                 <div class="flex items-center gap-1.5">
                     <span class="material-icons-outlined text-slate-400 text-sm shrink-0">phone</span>
@@ -57,7 +57,7 @@
                 </div>
                 <div class="flex items-center gap-1.5">
                     <span class="material-icons-outlined text-slate-400 text-sm shrink-0">mail</span>
-                    rsud.damanhuri@hstkab.go.id
+                    rshd@hstkab.go.id
                 </div>
             </div>
 

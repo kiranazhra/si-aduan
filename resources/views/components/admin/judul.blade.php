@@ -14,6 +14,6 @@
         </div>
     </div>
     @if (! $slot->isEmpty())
-        <div class="{{ $sejajar ? 'shrink-0' : '' }}">{{ $slot }}</div>
+        <div class="{{ $sejajar ? 'max-w-full lg:shrink-0' : '' }}">{{ $slot }}</div>
     @endif
 </div>

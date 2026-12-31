@@ -19,6 +19,12 @@ class CsvExport
             fwrite($out, "sep=,\n");         // Excel memakai koma sebagai pemisah kolom
             fputcsv($out, $header);
             foreach ($baris as $b) {
+                if (isset($b['bagian'])) {
+                    fputcsv($out, []);
+                    fputcsv($out, [$b['bagian']]);
+                    fputcsv($out, $b['header']);
+                    continue;
+                }
                 fputcsv($out, array_map(fn ($v) => $v === null ? '' : (string) $v, $b));
             }
             fclose($out);

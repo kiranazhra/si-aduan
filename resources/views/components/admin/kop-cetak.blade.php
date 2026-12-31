@@ -1,12 +1,7 @@
 {{-- Kop surat resmi, hanya tampil saat dicetak/disimpan sebagai PDF (lihat .kop-cetak di layouts.admin) --}}
-@props(['judul', 'tahun' => null, 'bulan' => null, 'tanggal' => null, 'unitId' => null, 'daftarUnit' => null])
+@props(['judul', 'dari', 'sampai', 'unitId' => null, 'daftarUnit' => null])
 @php
-    $periode = 'Tahun ' . $tahun;
-    if (!empty($tanggal)) {
-        $periode = \Carbon\Carbon::parse($tanggal)->locale('id')->translatedFormat('d F Y');
-    } elseif (!empty($bulan)) {
-        $periode = \Carbon\Carbon::createFromDate((int) $tahun, (int) $bulan, 1)->locale('id')->translatedFormat('F Y');
-    }
+    $periode = \App\Support\PeriodeFilter::labelRentang($dari, $sampai);
 
     $namaUnit = 'Semua Unit';
     if (!empty($unitId) && $daftarUnit) {

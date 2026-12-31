@@ -34,7 +34,7 @@
             <table class="w-full text-sm">
                 <thead class="bg-slate-50 border-b border-slate-100">
                     <tr>
-                        @foreach (['No. Tiket', 'Ringkasan Aduan', 'Grading', 'Tanggal Selesai', ''] as $h)
+                        @foreach (['No. Tiket', 'Ringkasan Aduan', 'Grading', 'Tanggal Selesai', 'Keterangan', ''] as $h)
                             <th class="text-left py-3 px-4 text-xs font-bold text-slate-400 whitespace-nowrap">{{ $h }}</th>
                         @endforeach
                     </tr>
@@ -50,6 +50,7 @@
                             <td class="py-3 px-4 text-slate-500 text-xs whitespace-nowrap">
                                 {{ $t->selesai_pada?->locale('id')->translatedFormat('d M Y') ?? '-' }}
                             </td>
+                            <td class="py-3 px-4"><x-admin.waktu-badge :aduan="$t" /></td>
                             <td class="py-3 px-4">
                                 <a href="{{ route('unit.tickets.show', ['aduan' => $t->nomor_tiket]) }}"
                                    class="inline-flex items-center gap-1 text-xs text-slate-500 border border-slate-200 font-semibold px-3 py-1.5 rounded-lg hover:border-slate-300 transition">
@@ -60,7 +61,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="py-10 text-center text-slate-400 text-sm">
+                            <td colspan="6" class="py-10 text-center text-slate-400 text-sm">
                                 <span class="material-icons-outlined block mb-2 text-slate-200" style="font-size: 38px;">history</span>
                                 {{ $q !== '' || \App\Support\PeriodeFilter::aktif($f) ? 'Tidak ada tiket selesai yang cocok dengan pencarian atau periode ini.' : 'Belum ada tiket yang diselesaikan.' }}
                             </td>
