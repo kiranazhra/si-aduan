@@ -35,7 +35,7 @@ Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.store');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// ===== Halaman Admin (Super Admin, Operator, Viewer) =====
+// ===== Halaman Admin (Super Admin, Viewer) =====
 Route::middleware(['auth', AdminOnly::class])->prefix('admin')->name('admin.')->group(function () {
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');

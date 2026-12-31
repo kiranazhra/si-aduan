@@ -7,7 +7,6 @@
 @php
     $lencanaPeran = [
         'super_admin' => 'bg-purple-100 text-purple-700',
-        'operator'    => 'bg-blue-100 text-blue-700',
         'viewer'      => 'bg-slate-100 text-slate-600',
     ][$pengguna->peran->value] ?? 'bg-slate-100 text-slate-600';
 @endphp

@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Halaman /admin hanya untuk Super Admin, Operator, dan Viewer.
+ * Halaman /admin hanya untuk Super Admin dan Viewer.
  * Petugas unit diarahkan ke portal unit; akun nonaktif dikeluarkan.
  */
 class AdminOnly

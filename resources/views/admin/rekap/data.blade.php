@@ -105,7 +105,7 @@
                             <td class="py-3 px-4 font-bold text-xs font-mono whitespace-nowrap">
                                 <a href="{{ route('admin.tickets.show', ['aduan' => $r->nomor_tiket]) }}" class="text-navy hover:underline">{{ $r->nomor_tiket }}</a>
                             </td>
-                            <td class="py-3 px-4 text-slate-600 text-xs whitespace-nowrap">{{ $r->anonim ? 'Anonim' : $r->nama_pelapor }}</td>
+                            <td class="py-3 px-4 text-slate-600 text-xs whitespace-nowrap">{{ $r->nama_pelapor }}</td>
                             <td class="py-3 px-4 text-slate-500 text-xs whitespace-nowrap">{{ $r->dibuat_pada->locale('id')->translatedFormat('d M Y') }}</td>
                             <td class="py-3 px-4 text-slate-600 text-xs max-w-[220px]"><span class="line-clamp-2 leading-snug">{{ $r->judul }}</span></td>
                             <td class="py-3 px-4 text-slate-500 text-xs whitespace-nowrap">{{ $r->kategori->nama ?? '-' }}</td>

@@ -13,7 +13,7 @@
     ];
     $cfg = $konfigStatus[$status] ?? $konfigStatus['diproses'];
 
-    $namaPelapor = $aduan->anonim ? 'Anonim' : ($aduan->nama_pelapor ?: '-');
+    $namaPelapor = $aduan->nama_pelapor ?: '-';
     $tglKejadian = $aduan->tanggal_kejadian->locale('id')->translatedFormat('d F Y · H.i');
     $terkirimPada = $aduan->solusi_dikirim_pada?->locale('id')->translatedFormat('d M Y · H.i');
 
@@ -308,7 +308,7 @@
         </div>
     @endif
 
-    {{-- Perbarui status (Super Admin & Operator) --}}
+    {{-- Perbarui status (Super Admin) --}}
     @if ($tampilUbahStatus)
         <form method="POST" action="{{ route('admin.tickets.status', ['aduan' => $aduan->nomor_tiket]) }}"
               class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 space-y-4">
@@ -394,7 +394,7 @@
             @elseif (! $aduan->solusi_dikirim_pada)
                 <div class="flex items-start gap-2 text-xs text-slate-500 bg-slate-50 border border-slate-100 rounded-xl px-4 py-3">
                     <span class="material-icons-outlined text-slate-400" style="font-size: 18px;">info</span>
-                    Pelapor {{ $aduan->anonim ? 'memilih anonim' : 'tidak mengisi nomor WhatsApp' }}. Solusi akan disimpan dan tampil di halaman Cek Status.
+                    Pelapor tidak mengisi nomor WhatsApp. Solusi akan disimpan dan tampil di halaman Cek Status.
                 </div>
             @endif
 

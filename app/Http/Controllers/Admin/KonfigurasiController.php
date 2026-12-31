@@ -32,7 +32,7 @@ class KonfigurasiController extends Controller
             ->withQueryString();
 
         $staf = User::with('unit')
-            ->orderByRaw("FIELD(peran, 'super_admin', 'operator', 'petugas_unit', 'viewer')")
+            ->orderByRaw("FIELD(peran, 'super_admin', 'petugas_unit', 'viewer')")
             ->orderBy('name')
             ->get();
 

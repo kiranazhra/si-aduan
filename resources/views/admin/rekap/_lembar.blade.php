@@ -4,7 +4,7 @@
         $kepala = ['No. Tiket', 'Pelapor', 'Tanggal', 'Unit', 'Status', 'Keterangan'];
         $baris  = $semuaAduan->take(10)->map(fn ($r) => [
             $r->nomor_tiket,
-            $r->anonim ? 'Anonim' : $r->nama_pelapor,
+            $r->nama_pelapor,
             $r->dibuat_pada->locale('id')->translatedFormat('d M Y'),
             $r->unit->nama ?? '—',
             $r->status->label(),

@@ -6,7 +6,6 @@
 <div class="max-w-2xl mx-auto px-4 py-14"
      x-data="{
         step: 1,
-        anon: {{ old('anonim') ? 'true' : 'false' }},
         name: '',
         phone: '',
         address: '',
@@ -45,7 +44,7 @@
             this.galatFile = '';
             this.files = Array.from(dt.files).map(f => ({ name: f.name, size: f.size }));
         },
-        get canNext1() { return this.anon || (this.name && this.phone && this.address) },
+        get canNext1() { return this.name && this.phone && this.address },
         get canNext2() { return this.category && this.location && this.date && this.time && this.title && this.desc },
      }">
 
@@ -92,23 +91,15 @@
                     <p class="text-sm text-slate-500 mt-0.5">Pilih identitas yang ingin Anda gunakan. Kolom bertanda <span class="text-red-500 font-semibold">*</span> wajib diisi.</p>
                 </div>
 
-                <input type="hidden" name="anonim" value="0">
-
-                <label class="flex items-start gap-3 border border-slate-200 rounded-xl px-4 py-3 cursor-pointer">
-                    <input type="checkbox" name="anonim" value="1" x-model="anon" class="mt-1">
-                    <span class="text-sm text-navy"><span class="font-semibold">Kirim sebagai anonim</span><br>
-                        <span class="text-xs text-slate-500">Identitas tidak disimpan. Catat nomor tiket Anda, karena tanggapan hanya dapat dilihat di halaman Cek Status.</span></span>
-                </label>
-
-                <div class="space-y-5" x-show="!anon">
+                <div class="space-y-5">
                     <div>
                         <label class="block text-sm font-semibold text-navy mb-1.5">Nama Lengkap <span class="text-red-500">*</span></label>
-                        <input type="text" name="nama_pelapor" x-model="name" placeholder="Nama sesuai KTP" :required="!anon" :disabled="anon" maxlength="100"
+                        <input type="text" name="nama_pelapor" x-model="name" placeholder="Nama sesuai KTP" required maxlength="100"
                                class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-navy transition">
                     </div>
                     <div>
                         <label class="block text-sm font-semibold text-navy mb-1.5">Nomor WhatsApp <span class="text-red-500">*</span></label>
-                        <input type="text" name="no_wa_pelapor" x-model="phone" placeholder="08xxxxxxxxxx" :required="!anon" :disabled="anon" maxlength="20" inputmode="tel"
+                        <input type="text" name="no_wa_pelapor" x-model="phone" placeholder="08xxxxxxxxxx" required maxlength="20" inputmode="tel"
                                class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-navy transition">
                         <p class="mt-1.5 text-xs text-slate-400 flex items-start gap-1">
                             <span class="material-icons-outlined shrink-0" style="font-size: 16px;">info</span>
@@ -117,7 +108,7 @@
                     </div>
                     <div>
                         <label class="block text-sm font-semibold text-navy mb-1.5">Alamat <span class="text-red-500">*</span></label>
-                        <textarea name="alamat_pelapor" x-model="address" rows="2" :required="!anon" :disabled="anon" maxlength="255" placeholder="Alamat tempat tinggal Anda"
+                        <textarea name="alamat_pelapor" x-model="address" rows="2" required maxlength="255" placeholder="Alamat tempat tinggal Anda"
                                   class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-navy transition resize-none" ></textarea>
                     </div>
                 </div>
@@ -260,7 +251,7 @@
                     <div class="font-bold text-xs text-slate-400 uppercase tracking-wide mb-3">Ringkasan</div>
                     <div class="flex gap-2">
                         <span class="text-slate-400 w-20 shrink-0">Pelapor</span>
-                        <span class="font-medium text-navy" x-text="anon ? 'Anonim' : (name || '-')"></span>
+                        <span class="font-medium text-navy" x-text="name || '-'"></span>
                     </div>
                     <div class="flex gap-2">
                         <span class="text-slate-400 w-20 shrink-0">Judul</span>

@@ -1,4 +1,4 @@
-{{-- Sapaan huruf sambung + tanggal. Dipakai di dashboard semua peran (admin, operator, viewer, petugas unit). --}}
+{{-- Sapaan huruf sambung + tanggal. Dipakai di dashboard semua peran (admin, viewer, petugas unit). --}}
 <div {{ $attributes->merge(['class' => 'text-right']) }}>
     <p class="font-script text-3xl font-semibold leading-tight text-navy">
         Selamat datang, {{ auth()->user()->name }}

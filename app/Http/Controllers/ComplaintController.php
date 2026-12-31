@@ -46,12 +46,10 @@ class ComplaintController extends Controller
 
     public function store(Request $request)
     {
-        $anonim = (bool) $request->input('anonim', 0);
-
         $validated = $request->validate([
-            'nama_pelapor'     => $anonim ? 'nullable' : 'required|string|max:100',
-            'no_wa_pelapor'    => $anonim ? 'nullable' : 'required|string|max:20',
-            'alamat_pelapor'   => $anonim ? 'nullable' : 'required|string|max:255',
+            'nama_pelapor'     => 'required|string|max:100',
+            'no_wa_pelapor'    => 'required|string|max:20',
+            'alamat_pelapor'   => 'required|string|max:255',
             'kategori_id'      => 'required|exists:kategori,id',
             'lokasi_id'        => 'required|exists:unit,id',
             'tanggal_kejadian' => 'required|date',
@@ -80,13 +78,12 @@ class ComplaintController extends Controller
         $tersimpan = [];
 
         try {
-            $aduan = DB::transaction(function () use ($request, $validated, $anonim, $nomorTiket, &$tersimpan) {
+            $aduan = DB::transaction(function () use ($request, $validated, $nomorTiket, &$tersimpan) {
                 $aduan = Aduan::create([
                     'nomor_tiket'      => $nomorTiket,
-                    'anonim'           => $anonim ? 1 : 0,
-                    'nama_pelapor'     => $anonim ? null : $validated['nama_pelapor'],
-                    'no_wa_pelapor'    => $anonim ? null : $validated['no_wa_pelapor'],
-                    'alamat_pelapor'   => $anonim ? null : ($validated['alamat_pelapor'] ?? null),
+                    'nama_pelapor'     => $validated['nama_pelapor'],
+                    'no_wa_pelapor'    => $validated['no_wa_pelapor'],
+                    'alamat_pelapor'   => $validated['alamat_pelapor'],
                     'kategori_id'      => $validated['kategori_id'],
                     'lokasi_id'        => $validated['lokasi_id'],
                     'tanggal_kejadian' => $validated['tanggal_kejadian'] . ' ' . $validated['waktu_kejadian'],

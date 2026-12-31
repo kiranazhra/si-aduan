@@ -43,10 +43,10 @@ class User extends Authenticatable
         return $this->peran === PeranPengguna::SuperAdmin;
     }
 
-    /** Admin/Operator: boleh meneruskan aduan ke unit dan mengirim solusi ke pelapor. */
+    /** Admin: boleh meneruskan aduan ke unit dan mengirim solusi ke pelapor. */
     public function bolehKoordinasi(): bool
     {
-        return in_array($this->peran, [PeranPengguna::SuperAdmin, PeranPengguna::Operator], true);
+        return $this->peran === PeranPengguna::SuperAdmin;
     }
 
     /** Petugas unit: boleh menanggapi aduan unitnya sendiri. */

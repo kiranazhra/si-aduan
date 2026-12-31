@@ -20,7 +20,6 @@
 
     $lencanaPeran = [
         'super_admin'  => 'bg-purple-100 text-purple-700',
-        'operator'     => 'bg-blue-100 text-blue-700',
         'petugas_unit' => 'bg-emerald-100 text-emerald-700',
         'viewer'       => 'bg-slate-100 text-slate-600',
     ][$peran->value] ?? 'bg-slate-100 text-slate-600';
@@ -114,10 +113,9 @@
             aside.sb { overflow-y: auto; }
         }
         @media (min-width: 768px) {
-            .sb-bungkus { display: flex; flex-direction: column; }
-            aside.sb { flex: 1 0 auto; position: relative; background: #1f385c; }
-            .sb-foto { height: 100vh; }
-            .sb-atas { position: sticky; top: 0; }
+            /* Seluruh sidebar (foto, logo, menu, info pengguna) diam di layar saat halaman digulir */
+            .sb-bungkus { background: #1f385c; }
+            aside.sb { position: sticky; top: 0; height: 100vh; overflow-y: auto; background: #1f385c; }
         }
     </style>
 </head>

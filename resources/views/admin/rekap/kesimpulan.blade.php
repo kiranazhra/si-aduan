@@ -74,7 +74,7 @@
                             <td class="py-3.5 px-4 font-bold text-sm font-mono whitespace-nowrap">
                                 <a href="{{ route('admin.tickets.show', ['aduan' => $r->nomor_tiket]) }}" class="text-navy hover:underline">{{ $r->nomor_tiket }}</a>
                             </td>
-                            <td class="py-3 px-4 text-slate-600 text-sm whitespace-nowrap">{{ $r->anonim ? 'Anonim' : $r->nama_pelapor }}</td>
+                            <td class="py-3 px-4 text-slate-600 text-sm whitespace-nowrap">{{ $r->nama_pelapor }}</td>
                             <td class="py-3 px-4 text-slate-500 text-sm whitespace-nowrap">{{ $r->dibuat_pada->locale('id')->translatedFormat('d M Y') }}</td>
                             <td class="py-3 px-4 text-slate-500 text-sm whitespace-nowrap">{{ $r->kategori->nama ?? '-' }}</td>
                             <td class="py-3 px-4 text-slate-500 text-sm whitespace-nowrap">{{ $r->unit->nama ?? '—' }}</td>

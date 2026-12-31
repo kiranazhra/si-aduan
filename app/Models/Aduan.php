@@ -37,11 +37,10 @@ class Aduan extends Model
     protected $attributes = [
         'status' => 'diproses',
         'media'  => 'portal',
-        'anonim' => false,
     ];
 
     protected $fillable = [
-        'nomor_tiket', 'anonim', 'nama_pelapor', 'no_wa_pelapor', 'alamat_pelapor',
+        'nomor_tiket', 'nama_pelapor', 'no_wa_pelapor', 'alamat_pelapor',
         'kategori_id', 'lokasi_id', 'tanggal_kejadian', 'judul', 'uraian', 'rating', 'media',
         'prioritas', 'status', 'unit_id', 'diteruskan_oleh', 'diteruskan_pada',
         'solusi', 'diselesaikan_oleh', 'solusi_dikirim_pada', 'selesai_pada',
@@ -50,7 +49,6 @@ class Aduan extends Model
     protected function casts(): array
     {
         return [
-            'anonim'              => 'boolean',
             'rating'              => 'integer',
             'tanggal_kejadian'    => 'datetime',
             'media'               => MediaAduan::class,

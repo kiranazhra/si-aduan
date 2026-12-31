@@ -13,7 +13,7 @@
     ];
     $cfg = $konfigStatus[$status] ?? $konfigStatus['diproses'];
 
-    $namaPelapor  = $aduan->anonim ? 'Anonim' : ($aduan->nama_pelapor ?: '-');
+    $namaPelapor  = $aduan->nama_pelapor ?: '-';
     $tglKejadian  = $aduan->tanggal_kejadian->locale('id')->translatedFormat('d F Y · H.i');
     $terkirimPada = $aduan->solusi_dikirim_pada?->locale('id')->translatedFormat('d M Y · H.i');
 

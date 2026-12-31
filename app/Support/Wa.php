@@ -72,7 +72,7 @@ class Wa
      */
     public static function pesanSolusi(Aduan $aduan, string $solusi): string
     {
-        $nama = $aduan->anonim || ! $aduan->nama_pelapor ? 'Pelapor' : $aduan->nama_pelapor;
+        $nama = $aduan->nama_pelapor ?: 'Pelapor';
 
         return "Yth. Bpk/Ibu {$nama},\n\n"
             . "Aduan Anda telah kami tanggapi di aplikasi SI-ADUAN.\n\n"

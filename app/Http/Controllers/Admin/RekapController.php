@@ -647,7 +647,7 @@ class RekapController extends Controller
         $isi = function (Aduan $a) use ($denganWaktu) {
             $r = [
                 $a->nomor_tiket,
-                $a->anonim ? 'Anonim' : $a->nama_pelapor,
+                $a->nama_pelapor,
                 $a->dibuat_pada->locale('id')->translatedFormat('d M Y'),
                 $a->judul,
                 $a->kategori->nama ?? '-',

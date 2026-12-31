@@ -18,7 +18,6 @@ class AkunDemoSeeder extends Seeder
         $akun = [
             // [nama, email, password, peran, kode unit]
             ['Admin Utama',              'admin@rsud-damanhuri.id',  'admin123',  PeranPengguna::SuperAdmin, null],
-            ['Petugas Humas',            'humas@rsud-damanhuri.id',  'humas123',  PeranPengguna::Operator,   null],
             ['Kepala Bidang Pelayanan',  'viewer@rsud-damanhuri.id', 'viewer123', PeranPengguna::Viewer,     null],
 
             // Petugas unit (password demo: unit123)

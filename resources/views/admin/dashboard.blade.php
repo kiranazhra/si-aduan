@@ -80,7 +80,7 @@
                     @forelse ($terbaru as $t)
                         <tr class="border-b border-slate-50 hover:bg-slate-50 transition">
                             <td class="py-2.5 px-2 font-semibold text-xs font-mono text-navy whitespace-nowrap">{{ $t->nomor_tiket }}</td>
-                            <td class="py-2.5 px-2 text-slate-600 text-xs">{{ $t->anonim ? 'Anonim' : $t->nama_pelapor }}</td>
+                            <td class="py-2.5 px-2 text-slate-600 text-xs">{{ $t->nama_pelapor }}</td>
                             <td class="py-2.5 px-2 text-slate-600 text-xs">{{ $t->kategori->nama ?? '-' }}</td>
                             <td class="py-2.5 px-2"><x-admin.status-badge :status="$t->status" /></td>
                             <td class="py-2.5 px-2">

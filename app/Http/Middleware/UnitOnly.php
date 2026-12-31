@@ -9,7 +9,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Halaman /unit hanya untuk Petugas Unit.
- * Peran lain (Super Admin, Operator, Viewer) diarahkan ke dashboard admin;
+ * Peran lain (Super Admin, Viewer) diarahkan ke dashboard admin;
  * akun nonaktif dikeluarkan.
  */
 class UnitOnly

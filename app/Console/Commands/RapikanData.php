@@ -64,7 +64,7 @@ class RapikanData extends Command
         $ganti = [];
 
         foreach ($semua as $a) {
-            $acak = $this->acak($a->judul, 2) || $this->acak($a->uraian, 4) || (! $a->anonim && $this->acak($a->nama_pelapor, 1));
+            $acak = $this->acak($a->judul, 2) || $this->acak($a->uraian, 4) || $this->acak($a->nama_pelapor, 1);
             if (($acak || in_array($a->nomor_tiket, $this->option('tiket'))) && ! in_array($a->nomor_tiket, $this->option('kecuali'))) {
                 $ganti[$a->id] = true;
             }
@@ -128,11 +128,9 @@ class RapikanData extends Command
         $a->timestamps = false;
         $data = ['judul' => $isi['judul'], 'uraian' => $isi['uraian']];
 
-        if (! $a->anonim) {
-            $data['nama_pelapor']   = self::NAMA[$a->id % count(self::NAMA)];
-            $data['no_wa_pelapor']  = '628120000' . sprintf('%04d', $a->id % 10000); // nomor karangan
-            $data['alamat_pelapor'] = 'Kec. Barabai, Hulu Sungai Tengah';
-        }
+        $data['nama_pelapor']   = self::NAMA[$a->id % count(self::NAMA)];
+        $data['no_wa_pelapor']  = '628120000' . sprintf('%04d', $a->id % 10000); // nomor karangan
+        $data['alamat_pelapor'] = 'Kec. Barabai, Hulu Sungai Tengah';
         if (filled($a->solusi)) {
             $data['solusi'] = $isi['solusi'];
         }

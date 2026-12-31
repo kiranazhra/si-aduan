@@ -6,7 +6,6 @@ namespace App\Enums;
 enum PeranPengguna: string
 {
     case SuperAdmin  = 'super_admin';
-    case Operator    = 'operator';
     case PetugasUnit = 'petugas_unit';
     case Viewer      = 'viewer';
 
@@ -14,7 +13,6 @@ enum PeranPengguna: string
     {
         return match ($this) {
             self::SuperAdmin  => 'Super Admin',
-            self::Operator    => 'Operator',
             self::PetugasUnit => 'Petugas Unit',
             self::Viewer      => 'Viewer',
         };
@@ -24,7 +22,6 @@ enum PeranPengguna: string
     {
         return match ($this) {
             self::SuperAdmin  => 'Semua fitur',
-            self::Operator    => 'Lihat & ubah status semua aduan',
             self::PetugasUnit => 'Lihat & tanggapi aduan unit sendiri',
             self::Viewer      => 'Lihat saja (tanpa ubah)',
         };
@@ -34,7 +31,6 @@ enum PeranPengguna: string
     {
         return match ($this) {
             self::SuperAdmin  => 'purple',
-            self::Operator    => 'blue',
             self::PetugasUnit => 'emerald',
             self::Viewer      => 'slate',
         };

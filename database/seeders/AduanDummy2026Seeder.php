@@ -148,7 +148,7 @@ class AduanDummy2026Seeder extends Seeder
             ->groupBy('unit_id');
 
         $pengelola = User::query()
-            ->whereIn('peran', [PeranPengguna::SuperAdmin->value, PeranPengguna::Operator->value])
+            ->whereIn('peran', [PeranPengguna::SuperAdmin->value])
             ->where('aktif', true)
             ->orderBy('id')
             ->get()
@@ -197,12 +197,11 @@ class AduanDummy2026Seeder extends Seeder
                 $solusi = str_replace('{lokasi}', $namaLok, $item['solusi']);
 
                 $media  = $this->bobot(['portal' => 52, 'whatsapp' => 20, 'email' => 8, 'kotak_saran' => 20]);
-                $anonim = mt_rand(1, 100) <= ($media === 'kotak_saran' ? 60 : 20);
 
-                $namaPelapor = $anonim ? null : $this->pilih(self::NAMA);
-                $waPelapor   = ($anonim || mt_rand(1, 100) > 85) ? null : '628120000' . sprintf('%04d', mt_rand(0, 9999));
-                $alamat      = ($anonim || mt_rand(1, 100) > 60) ? null : $this->pilih(self::ALAMAT);
-                $adaWa       = ! $anonim && $waPelapor;
+                $namaPelapor = $this->pilih(self::NAMA);
+                $waPelapor   = mt_rand(1, 100) > 85 ? null : '628120000' . sprintf('%04d', mt_rand(0, 9999));
+                $alamat      = mt_rand(1, 100) > 60 ? null : $this->pilih(self::ALAMAT);
+                $adaWa       = (bool) $waPelapor;
 
                 $status            = $this->tentukanStatus($dibuat, $sekarang);
                 $kejadian          = $dibuat->copy()->subMinutes(mt_rand(30, 60 * 24 * 3));
@@ -263,7 +262,6 @@ class AduanDummy2026Seeder extends Seeder
                 // ── Simpan aduan (tanpa event, karena nomor tiket dan riwayat diisi manual bertanggal 2026) ──
                 $aduan = new Aduan([
                     'nomor_tiket'         => $this->nomorTiket($dibuat, $kat->kodeTiket(), $lokasi->kodeTiket(), $nomorTerpakai),
-                    'anonim'              => $anonim,
                     'nama_pelapor'        => $namaPelapor,
                     'no_wa_pelapor'       => $waPelapor,
                     'alamat_pelapor'      => $alamat,

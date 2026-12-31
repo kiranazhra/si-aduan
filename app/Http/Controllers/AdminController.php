@@ -9,7 +9,7 @@ use Illuminate\View\View;
 class AdminController extends Controller
 {
     /**
-     * Dashboard admin (super_admin, operator, viewer).
+     * Dashboard admin (super_admin, viewer).
      * Petugas unit tidak lewat sini — lihat UnitController (batch berikutnya).
      */
     public function dashboard(): View

@@ -86,7 +86,7 @@ class TiketController extends Controller
             'pesanDisposisi' => Wa::pesanDisposisi($aduan),
             'opsiGrading'    => $this->opsiGrading($aduan),
             'templatSolusi'  => Wa::pesanSolusi($aduan, '__SOLUSI__'),
-            'waPelapor'      => $aduan->anonim ? null : Wa::normalisasi($aduan->no_wa_pelapor),
+            'waPelapor'      => Wa::normalisasi($aduan->no_wa_pelapor),
             'jawabanUnit'    => $this->jawabanUnit($aduan),
             'pesanSolusiTerkirim' => $aduan->pesanWhatsapp()->where('jenis_penerima', 'pelapor')->latest('id')->first(),
         ]);
@@ -205,7 +205,7 @@ class TiketController extends Controller
             'solusi' => ['required', 'string', 'min:5', 'max:2000'],
         ], PesanValidasi::UMUM, ['solusi' => 'Solusi']);
 
-        $noWa = $aduan->anonim ? null : Wa::normalisasi($aduan->no_wa_pelapor);
+        $noWa = Wa::normalisasi($aduan->no_wa_pelapor);
 
         DB::transaction(function () use ($aduan, $data, $pengguna, $noWa) {
             $aduan->update([

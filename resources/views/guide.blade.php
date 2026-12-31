@@ -19,7 +19,7 @@
 
     $persyaratan = [
         'Mengisi formulir pengaduan (tertulis atau elektronik) baik langsung ke unit informasi & pengaduan maupun lewat kotak saran.',
-        'Menyebutkan nama/identitas pelapor (boleh anonim, namun lebih dianjurkan mencantumkan identitas yang jelas).',
+        'Menyebutkan nama/identitas pelapor secara jelas.',
         'Menyertakan kronologis pengaduan beserta bukti pendukung bila ada.',
     ];
 
